@@ -29,7 +29,7 @@ From the repository root, run:
 .\scripts\bootstrap-argocd.ps1
 ```
 
-The script installs the pinned Argo CD v3.6.7 upstream manifest, waits for the repo-server, creates the `sops-age` Secret from the local private age key file, and applies `kubernetes/argocd/root-app.yaml`. The private key is sent directly to the Kubernetes API and is not written to Git. K3s is configured with Kubernetes Secret encryption at rest.
+The script installs the pinned Argo CD v3.6.7 upstream manifest, waits for the repo-server, creates the `sops-age` Secret from the local private age key file, patches `argocd-cm` and the repo-server to install KSOPS plus its matching Kustomize binary, waits for the patched repo-server rollout, and then applies `kubernetes/argocd/root-app.yaml`. The private key is sent directly to the Kubernetes API and is not written to Git. K3s is configured with Kubernetes Secret encryption at rest.
 
 ## 3. Validate
 
