@@ -39,7 +39,7 @@ The root Application installs `argocd-ksops`, which enables Kustomize exec plugi
 kubectl rollout status deployment/argocd-repo-server -n argocd
 ```
 
-Do not sync applications containing encrypted resources until this rollout is healthy. K3s is configured with `--secrets-encryption`, so Kubernetes Secret objects are encrypted at rest in the cluster datastore.
+Do not sync applications containing encrypted resources until this rollout is healthy. K3s is configured with `--secrets-encryption`, so Kubernetes Secret objects are encrypted at rest in the cluster datastore. KSOPS uses Kustomize exec plugins, so only trusted Git repositories should be configured as Argo CD sources. The `home-media` AppProject restricts child applications to this Git repository and the two public chart repositories; protect the `main` branch against unreviewed changes.
 
 ## Encrypt a Kubernetes Secret
 
@@ -55,19 +55,19 @@ metadata:
   namespace: media
 type: Opaque
 stringData:
-  wireguard-private-key: REPLACE_LOCALLY
+  WIREGUARD_PRIVATE_KEY: REPLACE_LOCALLY
 ```
 
-Save as `kubernetes/apps/secrets/proton-vpn.sops.yaml`, then encrypt in place:
+Save as `kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml`, then encrypt in place:
 
 ```powershell
-sops --encrypt --in-place kubernetes/apps/secrets/proton-vpn.sops.yaml
+sops --encrypt --in-place kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
 ```
 
 Only commit the encrypted file. `.gitignore` permits `*.sops.yaml` files while ignoring ordinary YAML files under secrets directories. Verify local decryption before committing:
 
 ```powershell
-sops --decrypt kubernetes/apps/secrets/proton-vpn.sops.yaml
+sops --decrypt kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
 ```
 
 Treat decrypted output as sensitive; do not redirect it to a tracked file or paste it into logs or chat.
