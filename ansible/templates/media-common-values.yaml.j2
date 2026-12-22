@@ -1,0 +1,15 @@
+# Generated from ansible/group_vars/all.yml; do not edit by hand.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  securityContext:
+    fsGroup: {{ app_gid }}
+    fsGroupChangePolicy: OnRootMismatch
+controllers:
+  main:
+    containers:
+      main:
+        env:
+          PUID: {{ app_uid }}
+          PGID: {{ app_gid }}
+          TZ: {{ timezone }}
+          UMASK: '002'
