@@ -6,7 +6,7 @@ Keep each setting in one authoritative place and pass it through templates rathe
 |---|---|---|
 | Pi hostname, timezone, SSH user | `ansible/group_vars/all.yml` | Host-specific values |
 | NAS server/export/mount | `ansible/group_vars/all.yml` | NAS PV is rendered from these values by `ansible/render-storage.yml` |
-| UID/GID | `ansible/group_vars/all.yml` | Keep apps aligned at 1000:1000; NFS role tests create/rename/delete and reports hardlink support |
+| UID/GID | `ansible/group_vars/all.yml` | Keep apps aligned at 1000:1000; NFS role tests write/rename/delete and hardlinks, then creates missing directories without changing existing permissions |
 | Media and download paths | `ansible/group_vars/all.yml` | Same mount path inside all relevant containers |
 | LAN domain/hostnames | `ansible/group_vars/all.yml` | Router DNS should resolve `.home.arpa` records to the Pi; Grafana is optional |
 | VPN credentials, ShowRSS feed, Plex claim token, Grafana admin credentials, Restic password | SOPS-encrypted Kubernetes Secret | Argo CD uses KSOPS; K3s Secret encryption at rest is enabled |
