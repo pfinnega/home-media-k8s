@@ -63,7 +63,7 @@ ProtonVPN WireGuard requires `WIREGUARD_PRIVATE_KEY`; the encrypted Secret shoul
 
 ## Initial application setup
 
-- On first start, an init container seeds qBittorrent's config with the two download paths and global share limits: stop when ratio reaches 0.2 OR seeding time reaches 2,880 minutes (48 hours). The action is Stop/Pause, not remove. The config is seeded only if no config file exists; later changes are preserved in the PVC. Change the initial Web UI credentials immediately. The LinuxServer image may print a temporary password in its logs.
+- On first start, an init container seeds qBittorrent's config with the VPN interface binding (`tun0`), the two download paths and global share limits: stop when ratio reaches 0.2 OR seeding time reaches 2,880 minutes (48 hours). Binding qBittorrent to the tunnel interface is an additional leak-prevention layer alongside Gluetun's firewall. The action is Stop/Pause, not remove. The config is seeded only if no config file exists; later changes are preserved in the PVC. Change the initial Web UI credentials immediately. The LinuxServer image may print a temporary password in its logs.
 - In Sonarr, set the active TV root folder and add qBittorrent as a download client at `http://qbittorrent.media.svc.cluster.local:8080`.
 - In Radarr, set the Movies root folder and add the same qBittorrent service as a download client.
 - In Prowlarr, add Sonarr and Radarr applications using their in-cluster URLs and API keys. Add the previously supplied ShowRSS feed as an RSS feed; keep its private feed URL in an encrypted SOPS Secret or enter it directly in the UI without committing it to Git. Enable RSS sync, leave automatic search disabled initially, and use interactive search until sources are verified.
