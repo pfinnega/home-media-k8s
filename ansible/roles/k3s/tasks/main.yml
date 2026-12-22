@@ -1,4 +1,10 @@
 ---
+- name: Ensure configured K3s version supports native sidecars
+  ansible.builtin.assert:
+    that:
+      - k3s_version | length == 0 or k3s_version is version(k3s_min_version, '>=')
+    fail_msg: "The qBittorrent VPN startup gate requires K3s {{ k3s_min_version }} or newer."
+
 - name: Install K3s server on the initial single node
   ansible.builtin.shell: |
     set -o pipefail
