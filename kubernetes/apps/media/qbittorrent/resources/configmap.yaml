@@ -6,6 +6,8 @@ metadata:
 data:
   qBittorrent.conf: |
     [BitTorrent]
+    Session\\Interface=tun0
+    Session\\InterfaceName=tun0
     Session\DefaultSavePath=/mnt/media/shared/downloads/complete
     Session\TempPath=/mnt/media/shared/downloads/incomplete
     Session\TempPathEnabled=true
