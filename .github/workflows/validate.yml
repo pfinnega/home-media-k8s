@@ -22,7 +22,7 @@ jobs:
       - name: Install YAML and Ansible tooling
         run: |
           python -m pip install --upgrade pip pyyaml ansible
-          ansible-galaxy install -r ansible/requirements.yml
+          ansible-galaxy collection install -r ansible/requirements.yml
       - name: Parse repository YAML
         run: |
           python - <<'PY'
