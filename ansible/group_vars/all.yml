@@ -24,6 +24,7 @@ nfs_version: "4.1"
 nfs_pv_capacity: "1Ti"
 nfs_mount_options: "rw,hard,_netdev,nofail,noatime"
 nfs_permission_test_enabled: true
+nfs_create_media_directories: true
 
 # Media paths on the NAS
 media_root: "/mnt/media/Audio Visual"
