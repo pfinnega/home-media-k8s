@@ -7,7 +7,7 @@ system_uid: 1000
 system_gid: 1000
 
 # K3s: pin a tested release before production deployment; blank uses the role default.
-k3s_version: ""
+k3s_version: "v1.37.4+k3s1"
 k3s_min_version: v1.29.0+k3s1 # Native sidecar containers are required for the VPN startup gate.
 app_template_helm_repo: ghcr.io/bjw-s-labs/helm
 git_repository_url: https://github.com/pfinnega/home-media-k8s.git
