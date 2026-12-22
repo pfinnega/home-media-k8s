@@ -2,7 +2,7 @@
 
 Plex is deployed as its own Argo CD `Application`, not as an ApplicationSet member. It uses a local-path PVC for metadata/configuration and the shared NAS claim mounted read-only at `/mnt/media`. The pod uses host networking so clients can reach `http://<PI-LAN-IP>:32400` directly without a router port-forward or an ingress proxy.
 
-Before first start, you may create a short-lived Plex claim token from your Plex account and place it in a SOPS-encrypted Secret named `plex-claim` with key `PLEX_CLAIM`. The Helm values load that Secret if present; no claim token is stored in Git. If you do not provide a token, the official Plex container's headless first-run flow may require an SSH tunnel to `localhost:32400`.
+Before first start, you may create a short-lived Plex claim token from your Plex account and place it in a SOPS-encrypted Secret named `plex-claim` with key `PLEX_CLAIM`. Save it as `kubernetes/apps/plex/secrets/plex-claim.sops.yaml`, encrypt it with SOPS, copy `resources/plex-claim-generator.yaml.example` to `resources/plex-claim-generator.yaml`, and add that generator to `resources/kustomization.yaml`. The Plex Application includes this Kustomize resource path, and the Helm values load the Secret if present. No claim token is stored in plaintext Git. If you do not provide a token, the official Plex container's headless first-run flow may require an SSH tunnel to `localhost:32400`.
 
 After the first start:
 
