@@ -32,6 +32,7 @@ controllers:
         env:
           VPN_SERVICE_PROVIDER: protonvpn
           VPN_TYPE: wireguard
+          VPN_INTERFACE: {{ gluetun_vpn_interface }}
           SERVER_COUNTRIES: {{ proton_vpn_server_country | quote }}
           FIREWALL_INPUT_PORTS: '{{ qbittorrent_webui_port }}'
           TZ: {{ timezone }}
