@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qbittorrent-defaults
+  namespace: media
+data:
+  qBittorrent.conf: |
+    [BitTorrent]
+    Session\DefaultSavePath=/mnt/media/shared/downloads/complete
+    Session\TempPath=/mnt/media/shared/downloads/incomplete
+    Session\TempPathEnabled=true
+    Session\GlobalMaxRatio=0.2
+    Session\GlobalMaxSeedingMinutes=2880
+    Session\ShareLimitAction=Stop
+    Session\ShareLimitsMode=MatchAny
