@@ -4,7 +4,7 @@ metadata:
   name: nas-media
 spec:
   capacity:
-    storage: 1Ti # Kubernetes requires a value; NFS capacity is not enforced here.
+    storage: 1Ti
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
