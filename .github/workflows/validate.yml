@@ -42,6 +42,11 @@ jobs:
           ansible-playbook --syntax-check -i ansible/inventory/hosts.yml ansible/site.yml
           ansible-playbook --syntax-check -i localhost, ansible/render-storage.yml
           ansible-playbook --syntax-check -i localhost, ansible/render-app-values.yml
+      - name: Render Ansible-generated Kubernetes manifests
+        run: |
+          ansible-playbook -i localhost, ansible/render-storage.yml
+          ansible-playbook -i localhost, ansible/render-app-values.yml
+          git diff --exit-code -- kubernetes/
       - name: Set up Helm
         uses: azure/setup-helm@v4
         with:
