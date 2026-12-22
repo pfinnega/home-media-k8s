@@ -6,6 +6,12 @@ controllers:
           repository: lscr.io/linuxserver/sonarr
           tag: latest
           pullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
 service:
   main:
     controller: main
