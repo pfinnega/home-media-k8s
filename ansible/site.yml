@@ -8,17 +8,26 @@
         that:
           - ansible_architecture in ["aarch64", "armv7l"]
         fail_msg: "This playbook expects a Raspberry Pi OS ARM installation."
-      tags: [always]
+      tags: [always, preflight]
+
+    - name: Verify configured K3s version supports native sidecars
+      ansible.builtin.assert:
+        that:
+          - k3s_version | length == 0 or k3s_version is version(k3s_min_version, '>=')
+        fail_msg: "The qBittorrent VPN startup gate requires K3s {{ k3s_min_version }} or newer."
+      tags: [preflight]
 
     - name: Check NAS NFS export reachability
       ansible.builtin.command: "showmount -e {{ nfs_server }}"
       register: nfs_exports
       changed_when: false
       failed_when: false
+      tags: [preflight]
 
     - name: Report NFS export discovery
       ansible.builtin.debug:
         msg: "NFS export discovery returned: {{ nfs_exports.stdout | default('no output') }}"
+      tags: [preflight]
 
 - name: Prepare Raspberry Pi media Kubernetes node
   hosts: media_nodes
