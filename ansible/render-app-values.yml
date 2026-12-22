@@ -46,3 +46,13 @@
         src: templates/plex-app.yaml.j2
         dest: "{{ playbook_dir }}/../kubernetes/apps/plex-app.yaml"
         mode: '0644'
+    - name: Render opt-in monitoring Application
+      ansible.builtin.template:
+        src: templates/monitoring-app.yaml.j2
+        dest: "{{ playbook_dir }}/../kubernetes/apps/monitoring-app.yaml"
+        mode: '0644'
+    - name: Render suspended Restic backup CronJob
+      ansible.builtin.template:
+        src: templates/backup-cronjob.yaml.j2
+        dest: "{{ playbook_dir }}/../kubernetes/backup/cronjob.yaml"
+        mode: '0644'
