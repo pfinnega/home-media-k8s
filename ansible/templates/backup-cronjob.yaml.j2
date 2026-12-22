@@ -6,6 +6,7 @@ metadata:
 spec:
   schedule: {{ backup_schedule | quote }}
   timeZone: {{ timezone | quote }}
+  suspend: {{ backup_suspended | bool | lower }}
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 3
@@ -26,7 +27,7 @@ spec:
             fsGroupChangePolicy: OnRootMismatch
           containers:
             - name: restic
-              image: restic/restic:0.18.1
+              image: restic/restic:{{ restic_image_tag }}
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/sh
