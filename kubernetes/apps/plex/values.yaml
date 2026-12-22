@@ -1,0 +1,42 @@
+defaultPodOptions:
+  automountServiceAccountToken: false
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
+  securityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
+controllers:
+  main:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          repository: plexinc/pms-docker
+          tag: latest
+          pullPolicy: IfNotPresent
+        env:
+          PLEX_UID: '1000'
+          PLEX_GID: '1000'
+          TZ: Europe/Dublin
+        ports:
+          - name: plex
+            containerPort: 32400
+            protocol: TCP
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+persistence:
+  config:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 8Gi
+    storageClass: local-path
+    retain: true
+    globalMounts:
+      - path: /config
+  media:
+    type: persistentVolumeClaim
+    existingClaim: nas-media
+    globalMounts:
+      - path: /mnt/media
+        readOnly: true
