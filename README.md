@@ -70,7 +70,7 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 - Gluetun must provide the network namespace for qBittorrent, with its firewall/kill switch enabled. Verify traffic is blocked when the VPN is unavailable.
 - Use SOPS + age for VPN credentials, API keys, Plex claim token and the private ShowRSS feed URL.
 - Backups should be encrypted before leaving the Pi and stored on the NAS. Store the age recovery key separately from the NAS.
-- Helm chart versions are pinned. LinuxServer and Plex images currently use their stable `latest` channel; replace with tested immutable tags or add a controlled image-update policy before production.
+- Helm chart versions are pinned and qBittorrent is pinned to 5.3.1 (ARM64). Sonarr, Radarr, Prowlarr and Plex currently use their stable `latest` image channels; pin tested versions or add a controlled image-update policy before production.
 
 ## Known hardware caveat
 
