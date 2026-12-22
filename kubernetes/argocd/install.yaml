@@ -1,6 +1,9 @@
-# Bootstrap Argo CD with the upstream stable manifest.
-# Review the upstream release and pin a version before applying in production.
-# Example:
-# kubectl create namespace argocd
-# kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-# kubectl apply -f root-app.yaml
+# Argo CD is pinned to v3.6.7 for this repository.
+# Bootstrap from a Windows workstation after K3s is installed and kubectl is configured
+# to reach the Pi. The script creates the argocd namespace, installs the pinned upstream
+# manifest, provisions the sops-age Secret from the local private key, and applies root-app.
+#
+# Run from the repository root:
+#   .\scripts\bootstrap-argocd.ps1
+#
+# Do not apply an unpinned 'stable' manifest; review version upgrades deliberately.
