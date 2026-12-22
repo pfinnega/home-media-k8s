@@ -1,0 +1,48 @@
+# Cluster and Argo CD bootstrap (Windows)
+
+This procedure assumes the Pi has K3s installed by Ansible and that its SSH user and reserved LAN address have been filled into `ansible/inventory/hosts.yml`. The Argo CD installation is pinned to v3.6.7; update it deliberately rather than using the moving `stable` manifest.
+
+## 1. Prepare a local kubectl context
+
+Install a compatible `kubectl` on Windows. Create a local kubeconfig directory, then copy the K3s admin kubeconfig from the Pi. Replace the example SSH user/address with the actual inventory values:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.kube" | Out-Null
+$kubeConfig = ssh pi@192.168.1.50 'sudo cat /etc/rancher/k3s/k3s.yaml'
+[System.IO.File]::WriteAllLines("$HOME\.kube\config", $kubeConfig, [System.Text.UTF8Encoding]::new($false))
+$env:KUBECONFIG = "$HOME\.kube\config"
+```
+
+The K3s kubeconfig normally points to `https://127.0.0.1:6443`. Keep that address and open an SSH tunnel in a separate PowerShell window:
+
+```powershell
+ssh -N -L 6443:127.0.0.1:6443 pi@192.168.1.50
+```
+
+Leave the tunnel running. In the first PowerShell window, verify `kubectl get nodes` works. The kubeconfig contains cluster-admin credentials: keep it outside Git, protect it with Windows account encryption, and do not share it.
+
+## 2. Install Argo CD and bootstrap SOPS
+
+From the repository root, run:
+
+```powershell
+.\scripts\bootstrap-argocd.ps1
+```
+
+The script installs the pinned Argo CD v3.6.7 upstream manifest, waits for the repo-server, creates the `sops-age` Secret from the local private age key file, and applies `kubernetes/argocd/root-app.yaml`. The private key is sent directly to the Kubernetes API and is not written to Git. K3s is configured with Kubernetes Secret encryption at rest.
+
+## 3. Validate
+
+```powershell
+kubectl get applications -n argocd
+kubectl rollout status deployment/argocd-repo-server -n argocd
+```
+
+Wait for `argocd-ksops` to become Healthy and confirm the repo-server rollout is complete before adding or syncing encrypted Secret manifests. The root Application creates the media storage Application, media ApplicationSet, standalone Plex Application, optional monitoring Application and suspended backup Application.
+
+## Notes
+
+- Do not open the Kubernetes API to the whole LAN just to bootstrap Argo CD; the SSH tunnel is sufficient.
+- If the Pi's address or SSH account differs from the examples, update the commands before running them.
+- The `sops-age` Secret is in namespace `argocd`; K3s encrypts Kubernetes Secrets at rest.
+- No Pi or NAS changes are made by the GitHub repository edits alone.
