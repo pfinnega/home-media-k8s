@@ -1,10 +1,9 @@
-$ErrorActionPreference = 'Stop'
 param(
     [string]$AgeKeyFile = "$HOME\.config\sops\age\keys.txt",
     [string]$ArgoCDVersion = 'v3.6.7'
 )
 
-if (-not (Test-Path -LiteralPath $AgeKeyFile)) {
+$ErrorActionPreference = 'Stop'
     throw "Age private key file not found at $AgeKeyFile"
 }
 
