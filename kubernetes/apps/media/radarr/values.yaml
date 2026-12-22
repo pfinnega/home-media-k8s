@@ -1,0 +1,41 @@
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: lscr.io/linuxserver/radarr
+          tag: latest
+          pullPolicy: IfNotPresent
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        port: 7878
+        protocol: HTTP
+ingress:
+  main:
+    className: traefik
+    hosts:
+      - host: radarr.home.arpa
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+persistence:
+  config:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    storageClass: local-path
+    retain: true
+    globalMounts:
+      - path: /config
+  media:
+    type: persistentVolumeClaim
+    existingClaim: nas-media
+    globalMounts:
+      - path: /mnt/media
