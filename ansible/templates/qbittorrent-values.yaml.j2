@@ -7,6 +7,22 @@ controllers:
         fsGroupChangePolicy: OnRootMismatch
     # Native sidecar: Gluetun health gates qBittorrent container startup.
     initContainers:
+      seed-config:
+        image:
+          repository: busybox
+          tag: '1.37.0'
+          pullPolicy: IfNotPresent
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            mkdir -p /config/qBittorrent
+            if [ ! -f /config/qBittorrent/qBittorrent.conf ]; then
+              cp /defaults/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
+            fi
+        securityContext:
+          runAsUser: {{ app_uid }}
+          runAsGroup: {{ app_gid }}
       gluetun:
         restartPolicy: Always
         image:
@@ -89,8 +105,20 @@ persistence:
     size: {{ qbittorrent_config_size }}
     storageClass: {{ local_storage_class }}
     retain: true
-    globalMounts:
-      - path: /config
+    advancedMounts:
+      main:
+        seed-config:
+          - path: /config
+        main:
+          - path: /config
+  defaults:
+    type: configMap
+    name: qbittorrent-defaults
+    advancedMounts:
+      main:
+        seed-config:
+          - path: /defaults
+            readOnly: true
   media:
     type: persistentVolumeClaim
     existingClaim: {{ media_pvc_name }}
