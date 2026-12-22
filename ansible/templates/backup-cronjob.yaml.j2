@@ -1,0 +1,73 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: restic-media-config
+  namespace: media
+spec:
+  schedule: {{ backup_schedule | quote }}
+  timeZone: {{ timezone | quote }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: OnFailure
+          nodeSelector:
+            kubernetes.io/hostname: {{ k3s_node_name | quote }}
+          securityContext:
+            runAsUser: {{ app_uid }}
+            runAsGroup: {{ app_gid }}
+            fsGroup: {{ app_gid }}
+            fsGroupChangePolicy: OnRootMismatch
+          containers:
+            - name: restic
+              image: restic/restic:0.18.1
+              imagePullPolicy: IfNotPresent
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  if ! restic snapshots >/dev/null 2>&1; then
+                    restic init
+                  fi
+                  restic backup /source --tag home-media --host {{ hostname }}
+                  restic forget --keep-daily {{ backup_retention_days }} --prune
+              env:
+                - name: RESTIC_REPOSITORY
+                  value: {{ (backup_destination ~ '/restic') | quote }}
+                - name: RESTIC_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: restic-password
+                      key: password
+                - name: RESTIC_CACHE_DIR
+                  value: /tmp/restic-cache
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: app-configs
+                  mountPath: /source
+                  readOnly: true
+                - name: nas-media
+                  mountPath: /mnt/media
+                - name: restic-cache
+                  mountPath: /tmp/restic-cache
+          volumes:
+            - name: app-configs
+              hostPath:
+                path: {{ local_storage_root }}
+                type: Directory
+            - name: nas-media
+              persistentVolumeClaim:
+                claimName: {{ media_pvc_name }}
+            - name: restic-cache
+              emptyDir: {}
