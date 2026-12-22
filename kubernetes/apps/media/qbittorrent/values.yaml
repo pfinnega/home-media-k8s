@@ -4,20 +4,11 @@ controllers:
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    containers:
-      main:
-        image:
-          repository: lscr.io/linuxserver/qbittorrent
-          tag: latest
-          pullPolicy: IfNotPresent
-        env:
-          WEBUI_PORT: '8080'
-          TORRENTING_PORT: '6881'
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
+    # Native Kubernetes sidecar: Gluetun starts and passes its VPN health
+    # startup probe before Kubernetes starts the qBittorrent app container.
+    initContainers:
       gluetun:
-        dependsOn: main
+        restartPolicy: Always
         image:
           repository: qmcgaw/gluetun
           tag: v3.40.0
@@ -28,6 +19,7 @@ controllers:
           SERVER_COUNTRIES: Ireland
           FIREWALL_INPUT_PORTS: '8080'
           TZ: Europe/Dublin
+          HEALTH_RESTART_VPN: 'on'
         envFrom:
           - secret: proton-vpn
         securityContext:
@@ -35,6 +27,42 @@ controllers:
           capabilities:
             add:
               - NET_ADMIN
+        probes:
+          startup:
+            enabled: true
+            type: COMMAND
+            command:
+              - /gluetun-entrypoint
+              - healthcheck
+            spec:
+              periodSeconds: 5
+              timeoutSeconds: 5
+              failureThreshold: 60
+          readiness:
+            enabled: true
+            type: COMMAND
+            command:
+              - /gluetun-entrypoint
+              - healthcheck
+            spec:
+              periodSeconds: 10
+              timeoutSeconds: 5
+              failureThreshold: 3
+    containers:
+      main:
+        image:
+          repository: lscr.io/linuxserver/qbittorrent
+          tag: latest
+          pullPolicy: IfNotPresent
+        env:
+          WEBUI_PORT: '8080'
+          TORRENTING_PORT: '6881'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
 service:
   main:
     controller: main
