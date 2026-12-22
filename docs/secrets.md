@@ -13,7 +13,7 @@ Review these versions before upgrading Argo CD or KSOPS.
 
 ## Windows tooling
 
-Install the official SOPS v3.13.3 Windows binary. The WinGet community manifest can lag behind the current release, so download the signed upstream release asset and verify its published SHA-256 checksum:
+Install the official SOPS v3.13.3 Windows binary. The WinGet community manifest can lag behind the current release, so download the upstream release asset and verify its published SHA-256 checksum:
 
 
 ```powershell
