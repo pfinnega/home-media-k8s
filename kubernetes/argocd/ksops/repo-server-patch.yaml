@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-repo-server
+  namespace: argocd
+spec:
+  template:
+    spec:
+      volumes:
+        - name: ksops-tools
+          emptyDir: {}
+        - name: sops-age
+          secret:
+            secretName: sops-age
+            items:
+              - key: keys.txt
+                path: keys.txt
+      initContainers:
+        - name: install-ksops
+          image: viaductoss/ksops:v4.5.1
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/ksops
+            - install
+            - /custom-tools
+          volumeMounts:
+            - name: ksops-tools
+              mountPath: /custom-tools
+      containers:
+        - name: argocd-repo-server
+          env:
+            - name: SOPS_AGE_KEY_FILE
+              value: /home/argocd/.config/sops/age/keys.txt
+          volumeMounts:
+            - name: ksops-tools
+              mountPath: /usr/local/bin/ksops
+              subPath: ksops
+            - name: sops-age
+              mountPath: /home/argocd/.config/sops/age
+              readOnly: true
