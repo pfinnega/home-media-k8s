@@ -2,6 +2,16 @@
 
 This procedure assumes the Pi has K3s installed by Ansible and that its SSH user and reserved LAN address have been filled into `ansible/inventory/hosts.yml`. The Argo CD installation is pinned to v3.6.7; update it deliberately rather than using the moving `stable` manifest.
 
+## Ansible controller on Windows
+
+Run Ansible from WSL2 Ubuntu (or another Linux controller), not native PowerShell. If the repository is cloned under your Windows Development folder, WSL sees it at:
+
+```bash
+cd /mnt/c/Users/pfinn/Development/Checkouts/home-media-k8s
+```
+
+Install Ansible and the required collections in WSL. The Argo CD bootstrap script and `kubectl` SSH-tunnel steps below run in Windows PowerShell.
+
 ## 0. Update the Windows checkout
 
 If you have not cloned the repository yet, or want to update the existing checkout under your Development folder:
