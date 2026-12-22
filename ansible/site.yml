@@ -1,10 +1,31 @@
 ---
+- name: Non-mutating Raspberry Pi preflight
+  hosts: media_nodes
+  become: true
+  tasks:
+    - name: Verify supported Raspberry Pi OS architecture
+      ansible.builtin.assert:
+        that:
+          - ansible_architecture in ["aarch64", "armv7l"]
+        fail_msg: "This playbook expects a Raspberry Pi OS ARM installation."
+      tags: [always]
+
+    - name: Check NAS NFS export reachability
+      ansible.builtin.command: "showmount -e {{ nfs_server }}"
+      register: nfs_exports
+      changed_when: false
+      failed_when: false
+
+    - name: Report NFS export discovery
+      ansible.builtin.debug:
+        msg: "NFS export discovery returned: {{ nfs_exports.stdout | default('no output') }}"
+
 - name: Prepare Raspberry Pi media Kubernetes node
   hosts: media_nodes
   become: true
   roles:
     - role: pi_prep
-      tags: [prepare, preflight]
+      tags: [prepare]
     - role: nfs_client
       tags: [nfs, prepare]
     - role: k3s
