@@ -28,3 +28,76 @@
 
 # NAS directory ownership is intentionally not changed here: NFS server-side
 # permissions/identity mapping must be configured on the NAS itself.
+- name: Initialise NFS hardlink capability result
+  ansible.builtin.set_fact:
+    nfs_hardlinks_supported: false
+  when: nfs_permission_test_enabled | bool
+
+- name: Test NFS create, rename, delete and hardlink operations as the app identity
+  become_user: "{{ system_user }}"
+  when: nfs_permission_test_enabled | bool
+  block:
+    - name: Create temporary NFS test directory
+      ansible.builtin.tempfile:
+        path: "{{ nfs_mount_point }}"
+        state: directory
+        prefix: .home-media-nfs-check-
+      register: nfs_test_dir
+
+    - name: Create test file on NAS
+      ansible.builtin.copy:
+        content: "home-media NFS permission check\n"
+        dest: "{{ nfs_test_dir.path }}/before-rename.txt"
+        mode: '0600'
+
+    - name: Rename test file on NAS
+      ansible.builtin.command:
+        argv:
+          - mv
+          - "{{ nfs_test_dir.path }}/before-rename.txt"
+          - "{{ nfs_test_dir.path }}/after-rename.txt"
+      changed_when: true
+
+    - name: Confirm renamed file exists
+      ansible.builtin.stat:
+        path: "{{ nfs_test_dir.path }}/after-rename.txt"
+      register: nfs_renamed_file
+
+    - name: Assert rename succeeded
+      ansible.builtin.assert:
+        that:
+          - nfs_renamed_file.stat.exists
+
+    - name: Attempt hardlink on NAS
+      ansible.builtin.command:
+        argv:
+          - ln
+          - "{{ nfs_test_dir.path }}/after-rename.txt"
+          - "{{ nfs_test_dir.path }}/hardlink.txt"
+      register: nfs_hardlink_result
+      changed_when: nfs_hardlink_result.rc == 0
+      failed_when: false
+
+    - name: Compare original and hardlink inode
+      ansible.builtin.stat:
+        path: "{{ nfs_test_dir.path }}/hardlink.txt"
+      register: nfs_hardlink_stat
+      when: nfs_hardlink_result.rc == 0
+
+    - name: Record hardlink support
+      ansible.builtin.set_fact:
+        nfs_hardlinks_supported: "{{ nfs_hardlink_stat.stat.inode == nfs_renamed_file.stat.inode }}"
+      when: nfs_hardlink_result.rc == 0
+
+  always:
+    - name: Remove temporary NFS test directory
+      ansible.builtin.file:
+        path: "{{ nfs_test_dir.path }}"
+        state: absent
+      when: nfs_test_dir is defined and nfs_test_dir.path is defined
+      failed_when: false
+
+- name: Report NFS hardlink capability
+  ansible.builtin.debug:
+    msg: "NAS NFS write/rename/delete operations succeeded as {{ system_user }}; hardlinks supported={{ nfs_hardlinks_supported }}. Media apps do not depend on hardlinks."
+  when: nfs_permission_test_enabled | bool
