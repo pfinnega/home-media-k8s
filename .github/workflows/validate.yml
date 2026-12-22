@@ -63,6 +63,7 @@ jobs:
           kustomize build kubernetes/apps/media/qbittorrent/resources
           kustomize build kubernetes/apps/media/prowlarr/resources
           kustomize build kubernetes/apps/plex/resources
+          kustomize build kubernetes/apps/monitoring/resources
       - name: Render media Helm charts
         run: |
           CHART=oci://ghcr.io/bjw-s-labs/helm/app-template
