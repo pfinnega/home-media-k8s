@@ -45,11 +45,12 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 1. Review `ansible/inventory/hosts.yml` and `ansible/group_vars/all.yml`.
 2. Install Ansible dependencies: `ansible-galaxy install -r ansible/requirements.yml`.
 3. Run the preflight playbook before making changes: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags preflight`.
-4. Create an age key and configure SOPS. Keep the age **private** key offline/separately backed up; commit only SOPS-encrypted secret manifests.
-5. Configure the Proton VPN WireGuard settings and ShowRSS URL as SOPS-encrypted Kubernetes Secrets. Never put these values in ordinary YAML, shell history, or GitHub Actions logs.
-6. Review the NAS export permissions for UID/GID 1000 and test create/rename/delete as that identity.
-7. Bootstrap K3s and Argo CD only after the preflight checks pass.
-8. Add router DNS records for the chosen `.home.arpa` hostnames, pointing at the Pi's reserved LAN address.
+4. Create an age key and configure SOPS. Keep the age **private** key securely backed up; commit only SOPS-encrypted secret manifests.
+5. After Argo CD is installed, create the `sops-age` Secret in the `argocd` namespace from the workstation's private key file. The root application installs the KSOPS repo-server integration from `kubernetes/argocd/ksops`; see [docs/secrets.md](docs/secrets.md).
+6. Configure Proton VPN WireGuard settings and the ShowRSS URL as SOPS-encrypted Kubernetes Secrets. Never put these values in ordinary YAML, shell history, or GitHub Actions logs.
+7. Review the NAS export permissions for UID/GID 1000 and test create/rename/delete as that identity.
+8. Bootstrap K3s and Argo CD only after the preflight checks pass.
+9. Add router DNS records for the chosen `.home.arpa` hostnames, pointing at the Pi's reserved LAN address.
 
 ## Important operational settings
 
