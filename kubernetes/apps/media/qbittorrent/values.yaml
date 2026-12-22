@@ -38,6 +38,12 @@ controllers:
           HEALTH_RESTART_VPN: 'on'
         envFrom:
           - secret: proton-vpn
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            memory: 512Mi
         securityContext:
           runAsUser: 0
           capabilities:
