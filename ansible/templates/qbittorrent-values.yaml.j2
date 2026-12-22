@@ -122,8 +122,10 @@ persistence:
   media:
     type: persistentVolumeClaim
     existingClaim: {{ media_pvc_name }}
-    globalMounts:
-      - path: {{ media_container_mount }}
+    advancedMounts:
+      main:
+        main:
+          - path: {{ media_container_mount }}
   tun:
     type: hostPath
     hostPath: /dev/net/tun
