@@ -18,6 +18,7 @@ spec:
       template:
         spec:
           restartPolicy: OnFailure
+          automountServiceAccountToken: false
           nodeSelector:
             kubernetes.io/hostname: raspberrypi
           securityContext:
@@ -25,6 +26,9 @@ spec:
             runAsGroup: 1000
             fsGroup: 1000
             fsGroupChangePolicy: OnRootMismatch
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: restic
               image: restic/restic:0.18.1
@@ -48,6 +52,11 @@ spec:
                       key: password
                 - name: RESTIC_CACHE_DIR
                   value: /tmp/restic-cache
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
               resources:
                 requests:
                   cpu: 50m
