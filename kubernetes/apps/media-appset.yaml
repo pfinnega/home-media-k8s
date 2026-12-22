@@ -23,7 +23,7 @@ spec:
       annotations:
         argocd.argoproj.io/sync-wave: '10'
     spec:
-      project: default
+      project: home-media
       sources:
         - repoURL: ghcr.io/bjw-s-labs/helm
           chart: app-template
