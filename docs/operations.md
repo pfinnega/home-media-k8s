@@ -12,13 +12,13 @@
 
 ## VPN / qBittorrent
 
-qBittorrent must share the Gluetun Pod network namespace. Do not expose a second network path for qBittorrent. Enable Gluetun's firewall/kill switch and verify:
+qBittorrent and Gluetun share one Pod network namespace. Gluetun is a native Kubernetes sidecar init container; its startup probe must pass before qBittorrent starts. Do not expose a second network path for qBittorrent. The Gluetun firewall is the egress kill switch; verify:
 1. VPN-connected egress reports the expected VPN endpoint.
 2. Stopping Gluetun or breaking the tunnel prevents qBittorrent network egress.
 3. The qBittorrent Web UI is reachable only from the LAN.
 4. Proton VPN port forwarding is enabled only if supported by the selected server and current Gluetun integration.
 
-Configure qBittorrent to stop seeding when either ratio 0.2 or 48 hours is reached.
+On first start, qBittorrent receives a config file setting incomplete and completed download paths on the NAS and a global share-limit policy: stop when ratio 0.2 OR seeding time 48 hours is reached. The config is seeded only if no config exists; later Web UI changes persist. Verify qBittorrent 5.3.1 or later is running so `MatchAny` is supported.
 
 ## DNS and access
 
@@ -28,7 +28,11 @@ No internet-facing ingress, public DNS, or router port forwarding is part of thi
 
 ## Backups and recovery
 
-Back up application configuration/database PVCs and cluster configuration on a schedule. Encrypt archives before writing to the NAS. Keep the age private recovery key outside the NAS and test a restore periodically. Do not treat an encrypted secret file as recoverable unless its matching age private key is available.
+The opt-in Restic CronJob backs up local-path application configuration PVCs to `/mnt/media/shared/backups/restic` with repository encryption and 30 daily snapshots. It is suspended until the `restic-password` SOPS Secret is installed and the NAS backup directory is writable by UID/GID 1000. Enable native database backups in Sonarr/Radarr/Prowlarr and test a restore; the Restic job is file-level and not transactionally consistent. Git holds the cluster manifests; the K3s SQLite datastore and media library are not included. Keep both the Restic password and age private recovery key outside the NAS.
+
+## Kubernetes Secrets
+
+K3s is installed with `--secrets-encryption`, so Kubernetes Secret objects are encrypted at rest in the cluster datastore. SOPS + age protects secrets in Git; KSOPS decrypts them in the Argo CD repo-server. Protect the Windows kubeconfig and age private key as highly privileged credentials.
 
 ## Plex
 
