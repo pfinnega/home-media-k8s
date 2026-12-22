@@ -18,6 +18,7 @@ spec:
       template:
         spec:
           restartPolicy: OnFailure
+          automountServiceAccountToken: false
           nodeSelector:
             kubernetes.io/hostname: {{ k3s_node_name | quote }}
           securityContext:
@@ -25,6 +26,9 @@ spec:
             runAsGroup: {{ app_gid }}
             fsGroup: {{ app_gid }}
             fsGroupChangePolicy: OnRootMismatch
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
           containers:
             - name: restic
               image: restic/restic:{{ restic_image_tag }}
@@ -48,6 +52,11 @@ spec:
                       key: password
                 - name: RESTIC_CACHE_DIR
                   value: /tmp/restic-cache
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
               resources:
                 requests:
                   cpu: 50m
