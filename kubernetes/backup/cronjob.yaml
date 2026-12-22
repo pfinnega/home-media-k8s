@@ -6,7 +6,7 @@ metadata:
 spec:
   schedule: '17 3 * * *'
   timeZone: Europe/Dublin
-  suspend: true # Enable after restic-password Secret exists and initial restore test is documented.
+  suspend: true
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
   successfulJobsHistoryLimit: 3
