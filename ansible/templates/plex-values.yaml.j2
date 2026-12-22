@@ -1,0 +1,50 @@
+# Generated from Ansible variables; do not edit by hand.
+defaultPodOptions:
+  automountServiceAccountToken: false
+  hostNetwork: true
+  dnsPolicy: ClusterFirstWithHostNet
+  securityContext:
+    fsGroup: {{ app_gid }}
+    fsGroupChangePolicy: OnRootMismatch
+controllers:
+  main:
+    strategy: Recreate
+    containers:
+      main:
+        image:
+          repository: plexinc/pms-docker
+          tag: {{ plex_image_tag }}
+          pullPolicy: IfNotPresent
+        envFrom:
+          - secretRef:
+              name: plex-claim
+              optional: true
+        env:
+          PLEX_UID: '{{ app_uid }}'
+          PLEX_GID: '{{ app_gid }}'
+          TZ: {{ timezone }}
+        ports:
+          - name: plex
+            containerPort: 32400
+            protocol: TCP
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            memory: 3Gi
+persistence:
+  config:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: {{ plex_config_size }}
+    storageClass: {{ local_storage_class }}
+    retain: true
+    globalMounts:
+      - path: /config
+  media:
+    type: persistentVolumeClaim
+    existingClaim: {{ media_pvc_name }}
+    globalMounts:
+      - path: {{ media_container_mount }}
+        readOnly: true
