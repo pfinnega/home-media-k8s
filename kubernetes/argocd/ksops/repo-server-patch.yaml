@@ -19,6 +19,10 @@ spec:
         - name: install-ksops
           image: viaductoss/ksops:v4.5.1
           imagePullPolicy: IfNotPresent
+          # The init container only copies the KSOPS binary into an emptyDir volume.
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
           command:
             - /usr/local/bin/ksops
             - install
