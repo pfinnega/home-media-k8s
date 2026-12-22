@@ -15,6 +15,10 @@ The four applications are deployed by `media-appset.yaml` using the pinned bjw-s
 
 Check that the NAS export permits create, rename, and delete operations for UID/GID 1000 before enabling the applications. Hardlinks are optional and must be tested on the NAS filesystem; the configuration does not assume they work.
 
+## Protect the private ShowRSS feed
+
+Keep the previously supplied personal ShowRSS feed URL in a SOPS-encrypted manifest under `kubernetes/apps/media/prowlarr/secrets/showrss-feed.sops.yaml`. Use a Kubernetes Secret manifest with `metadata.name: showrss-feed`, `metadata.namespace: media`, and a `stringData.SHOWRSS_FEED_URL` field, then encrypt it with `sops --encrypt --in-place`. This file is an encrypted source-of-truth for the private URL; it is not automatically applied to Prowlarr because Prowlarr stores RSS feed definitions in its own application database. Decrypt it locally when configuring the feed in the Prowlarr UI, and never commit or paste the plaintext URL.
+
 ## LAN access
 
 K3s's bundled Traefik ingress is used for the four web interfaces. Configure the router's local DNS to point these names at the Pi's reserved LAN IP:
