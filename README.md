@@ -44,7 +44,7 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 ## First-time setup
 
 1. Review `ansible/inventory/hosts.yml` and `ansible/group_vars/all.yml`; replace the Pi address and SSH account placeholders.
-2. Install Ansible dependencies: `ansible-galaxy install -r ansible/requirements.yml`.
+2. Run Ansible from a Linux controller (recommended: WSL2 Ubuntu on Windows), not native Windows PowerShell. Install Ansible there, then install dependencies: `ansible-galaxy install -r ansible/requirements.yml`.
 3. Render the PV/PVC and application Helm values from central variables: `ansible-playbook -i localhost, ansible/render-storage.yml` and `ansible-playbook -i localhost, ansible/render-app-values.yml`. Inspect and commit the generated diffs.
 4. Run the non-mutating preflight: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags preflight`.
 5. Install SOPS 3.12.1 or later on Windows and keep the age private key securely backed up. See [docs/secrets.md](docs/secrets.md).
