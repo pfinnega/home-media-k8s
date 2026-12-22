@@ -11,6 +11,10 @@ This repository uses SOPS-encrypted Kubernetes manifests and age public-key encr
 
 Review these versions before upgrading Argo CD or KSOPS.
 
+## Windows tooling
+
+Install SOPS 3.12.1 or later (for example with `winget install -e --id SecretsOPerationS.SOPS`) and verify `sops --version`. The hybrid post-quantum age identity requires a recent SOPS build; do not use an older 3.8.x package.
+
 ## Private key on Windows
 
 The private identity is stored at:
