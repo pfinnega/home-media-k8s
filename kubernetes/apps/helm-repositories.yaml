@@ -3,6 +3,8 @@ kind: Secret
 metadata:
   name: bjw-s-labs-helm
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: '-20'
   labels:
     argocd.argoproj.io/secret-type: repository
 type: Opaque
