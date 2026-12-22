@@ -22,9 +22,12 @@ controllers:
           - name: plex
             containerPort: 32400
             protocol: TCP
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
+        resources:
+          requests:
+            cpu: 200m
+            memory: 512Mi
+          limits:
+            memory: 3Gi
 persistence:
   config:
     type: persistentVolumeClaim
