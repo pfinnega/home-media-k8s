@@ -33,6 +33,8 @@ spec:
       containers:
         - name: argocd-repo-server
           env:
+            - name: XDG_CONFIG_HOME
+              value: /home/argocd/.config
             - name: SOPS_AGE_KEY_FILE
               value: /home/argocd/.config/sops/age/keys.txt
           volumeMounts:
