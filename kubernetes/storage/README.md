@@ -13,7 +13,7 @@ ansible-playbook -i localhost, ansible/render-storage.yml
 git diff -- kubernetes/storage/nas-media-pv-pvc.yaml
 ```
 
-Run the render step after changing `nfs_server`, `nfs_export`, `nfs_version`, or `shared_storage_class`, and commit the rendered manifest with the variable change. The PV capacity is a Kubernetes matching value, not a quota enforced by NFS; its default is `1Ti` in the render playbook.
+Run the render step after changing `nfs_server`, `nfs_export`, `nfs_version`, or `shared_storage_class`, and commit the rendered manifest with the variable change. The PV capacity is a Kubernetes matching value, not a quota enforced by NFS; its default is `1Ti` in `ansible/group_vars/all.yml` (`nfs_pv_capacity`).
 
 All media workloads should mount this claim at the same container path, `/mnt/media`. qBittorrent's incomplete and complete download paths and the Sonarr/Radarr library paths must remain on this same mount. Validate NAS ownership and create/rename/delete permissions for UID/GID 1000 before deploying applications.
 
