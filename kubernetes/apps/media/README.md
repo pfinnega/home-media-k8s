@@ -26,6 +26,29 @@ K3s's bundled Traefik ingress is used for the four web interfaces. Configure the
 
 These routes are HTTP-only and intended for the trusted LAN. Do not configure router port forwarding. TLS can be added later with an internal CA/cert-manager once DNS and the applications are verified.
 
+## Provision the Proton VPN Secret
+
+The qBittorrent ApplicationSet child is manual-sync until the `proton-vpn` Secret exists. Create a plaintext Secret manifest locally at `kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml` with this shape (never commit it before encryption):
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: proton-vpn
+  namespace: media
+type: Opaque
+stringData:
+  WIREGUARD_PRIVATE_KEY: REPLACE_WITH_PRIVATE_KEY_FROM_PROTON_WIREGUARD_PROFILE
+```
+
+Encrypt it in place with SOPS, then copy `resources/proton-vpn-generator.yaml.example` to `resources/proton-vpn-generator.yaml` and add that generator to `resources/kustomization.yaml`:
+
+```powershell
+sops --encrypt --in-place kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
+```
+
+Commit only the encrypted Secret and generator changes. Confirm the Argo CD KSOPS repo-server is Healthy, verify the `proton-vpn` Secret is generated in namespace `media`, then manually Sync the `qbittorrent` Application. Do not sync it before the Secret exists. Never send the WireGuard private key in chat or commit it in plaintext.
+
 ## qBittorrent VPN safety
 
 qBittorrent and Gluetun share one Pod network namespace. Gluetun is a native Kubernetes sidecar init container; its startup probe must pass the Gluetun health check before Kubernetes starts qBittorrent. If the VPN is unavailable, the qBittorrent container does not start. The Gluetun firewall remains the egress kill switch if the tunnel later drops. Gluetun requires `/dev/net/tun` and `NET_ADMIN`; the manifest mounts the host TUN character device.
