@@ -122,8 +122,10 @@ persistence:
   media:
     type: persistentVolumeClaim
     existingClaim: nas-media
-    globalMounts:
-      - path: /mnt/media
+    advancedMounts:
+      main:
+        main:
+          - path: /mnt/media
   tun:
     type: hostPath
     hostPath: /dev/net/tun
