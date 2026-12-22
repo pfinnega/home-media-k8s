@@ -33,7 +33,7 @@ age-keygen -y $AgeKeyFile
 
 After K3s is installed, configure Windows `kubectl` to reach the Pi through the SSH tunnel described in [docs/bootstrap.md](bootstrap.md). Run `scripts/bootstrap-argocd.ps1` from the repository root. The script installs pinned Argo CD v3.6.7, waits for the repo-server, creates the `sops-age` Secret directly from the local private-key file, and applies the root Application.
 
-The root Application installs `argocd-ksops`, which enables Kustomize exec plugins, installs KSOPS v4.5.1 in the repo-server, mounts the `sops-age` Secret read-only, and sets `SOPS_AGE_KEY_FILE`. Check the rollout:
+The bootstrap script patches `argocd-cm` to enable Kustomize exec plugins and patches the repo-server to install KSOPS v4.5.1 plus its matching Kustomize binary. It mounts the `sops-age` Secret read-only and sets `SOPS_AGE_KEY_FILE`. Check the rollout:
 
 ```powershell
 kubectl rollout status deployment/argocd-repo-server -n argocd
@@ -100,4 +100,4 @@ Add the generator manifest to the relevant Kustomize `generators:` list. Do not 
 
 ## Current deployment boundary
 
-The KSOPS integration is represented as code but is not active until Argo CD is installed, the `sops-age` Secret is created in the cluster, and the repo-server rollout succeeds. No private key is stored in this repository.
+The KSOPS integration is applied by the pinned bootstrap script and is not active until Argo CD is installed, the `sops-age` Secret is created, and the repo-server rollout succeeds. Re-run the KSOPS patch portion of the bootstrap procedure after an Argo CD upgrade if the repo-server Deployment is replaced. No private key is stored in this repository.
