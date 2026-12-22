@@ -13,11 +13,12 @@ Keep each setting in one authoritative place and pass it through templates rathe
 | App image/chart versions | App manifests/values | Pin versions before production |
 | qBittorrent seeding policy | qBittorrent app values | Ratio 0.2 or 48 hours, whichever comes first |
 
-Render the NFS PV/PVC after changing NAS values:
+Render the NFS PV/PVC after changing NAS values. Render the media Helm values, ApplicationSet, Plex Application, monitoring Application and backup CronJob after changing app, path, host, schedule or chart settings:
 
 ```sh
 ansible-playbook -i localhost, ansible/render-storage.yml
-git diff -- kubernetes/storage/nas-media-pv-pvc.yaml
+ansible-playbook -i localhost, ansible/render-app-values.yml
+git diff -- kubernetes/
 ```
 
-Commit the rendered manifest with the variable change so GitOps always has concrete Kubernetes YAML. See `kubernetes/storage/README.md` for storage safety checks and `docs/secrets.md` for the age/SOPS workflow.
+Commit the rendered manifest with the variable change so GitOps always has concrete Kubernetes YAML. See `kubernetes/storage/README.md` for storage safety checks, `kubernetes/apps/media/README.md` for media application configuration, `docs/secrets.md` for age/SOPS, and `docs/backups.md` for Restic.
