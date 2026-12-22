@@ -19,6 +19,7 @@ spec:
     - repoURL: {{ git_repository_url }}
       targetRevision: main
       ref: values
+      path: kubernetes/apps/monitoring/resources
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
