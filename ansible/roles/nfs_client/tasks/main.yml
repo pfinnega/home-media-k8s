@@ -101,3 +101,45 @@
   ansible.builtin.debug:
     msg: "NAS NFS write/rename/delete operations succeeded as {{ system_user }}; hardlinks supported={{ nfs_hardlinks_supported }}. Media apps do not depend on hardlinks."
   when: nfs_permission_test_enabled | bool
+- name: Define required NAS directories
+  ansible.builtin.set_fact:
+    nfs_required_directories:
+      - "{{ media_root }}"
+      - "{{ tv_path }}"
+      - "{{ inactive_tv_path }}"
+      - "{{ movies_path }}"
+      - "{{ downloads_root }}"
+      - "{{ downloads_incomplete }}"
+      - "{{ downloads_complete }}"
+      - "{{ backup_destination }}"
+  when: nfs_create_media_directories | bool
+
+- name: Inspect required NAS directories without changing existing permissions
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ nfs_required_directories }}"
+  register: nfs_directory_stats
+  when: nfs_create_media_directories | bool
+
+- name: Verify existing NAS paths are directories
+  ansible.builtin.assert:
+    that:
+      - not item.stat.exists or item.stat.isdir
+    fail_msg: "Expected a directory on the NAS: {{ item.item }}"
+  loop: "{{ nfs_directory_stats.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: nfs_create_media_directories | bool
+
+- name: Create missing NAS directories as the app identity
+  ansible.builtin.file:
+    path: "{{ item.item }}"
+    state: directory
+    mode: '0775'
+  loop: "{{ nfs_directory_stats.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  become_user: "{{ system_user }}"
+  when:
+    - nfs_create_media_directories | bool
+    - not item.stat.exists
