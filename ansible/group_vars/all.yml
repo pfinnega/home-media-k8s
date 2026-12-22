@@ -21,6 +21,7 @@ nfs_server: "192.168.1.200"
 nfs_export: "/nfs/Public"
 nfs_mount_point: "/mnt/media"
 nfs_version: "4.1"
+nfs_pv_capacity: "1Ti"
 nfs_mount_options: "rw,hard,_netdev,nofail,noatime"
 
 # Media paths on the NAS
