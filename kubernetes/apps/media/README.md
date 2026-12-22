@@ -1,0 +1,47 @@
+# Media application configuration
+
+The four applications are deployed by `media-appset.yaml` using the pinned bjw-s-labs `app-template` chart (5.4.0). Shared LinuxServer container identity and timezone values live in `common-values.yaml`; keep them aligned with `ansible/group_vars/all.yml`. App-specific values are in each app directory.
+
+## Storage layout
+
+- All media containers use the same NAS PVC, mounted at `/mnt/media`.
+- Sonarr root folder: `/mnt/media/Audio Visual/TV`.
+- Radarr root folder: `/mnt/media/Audio Visual/Movies`.
+- qBittorrent incomplete downloads: `/mnt/media/shared/downloads/incomplete`.
+- qBittorrent completed downloads: `/mnt/media/shared/downloads/complete`.
+- Sonarr and Radarr must use those same paths when configuring the qBittorrent download client. This avoids remote path mappings and keeps imports on the same filesystem.
+- Prowlarr needs only its local configuration PVC.
+- qBittorrent and the *arr apps mount the NAS read-write. Plex mounts it read-only.
+
+Check that the NAS export permits create, rename, and delete operations for UID/GID 1000 before enabling the applications. Hardlinks are optional and must be tested on the NAS filesystem; the configuration does not assume they work.
+
+## LAN access
+
+K3s's bundled Traefik ingress is used for the four web interfaces. Configure the router's local DNS to point these names at the Pi's reserved LAN IP:
+
+- `sonarr.home.arpa`
+- `radarr.home.arpa`
+- `prowlarr.home.arpa`
+- `qbittorrent.home.arpa`
+
+These routes are HTTP-only and intended for the trusted LAN. Do not configure router port forwarding. TLS can be added later with an internal CA/cert-manager once DNS and the applications are verified.
+
+## qBittorrent VPN safety
+
+qBittorrent and Gluetun are containers in the same Pod and therefore share one network namespace. The Gluetun firewall is the egress kill switch. The Gluetun container requires `/dev/net/tun` and `NET_ADMIN`; the manifest mounts the host TUN character device.
+
+The qBittorrent ApplicationSet child is deliberately created without automated sync. Create the `proton-vpn` Secret in namespace `media` from a SOPS-encrypted manifest and verify the Gluetun configuration before manually syncing that child Application. Do not sync qBittorrent while the Secret is absent.
+
+ProtonVPN WireGuard requires `WIREGUARD_PRIVATE_KEY`; the encrypted Secret should contain that key only. The selected server country defaults to Ireland and can be changed in `qbittorrent/values.yaml`. For Proton port forwarding, generate a WireGuard profile with NAT-PMP enabled and validate that the selected server supports it. Port-forward acquisition and updating qBittorrent's listening port are not enabled yet; until implemented and tested, the downloader uses outbound connectivity without assuming an inbound forwarded port.
+
+## Initial application setup
+
+- In qBittorrent, change the initial Web UI credentials immediately and configure the two download paths above. The default qBittorrent image may print a temporary password in its logs.
+- In Sonarr, set the active TV root folder and add qBittorrent as a download client at `http://qbittorrent.media.svc.cluster.local:8080`.
+- In Radarr, set the Movies root folder and add the same qBittorrent service as a download client.
+- In Prowlarr, add Sonarr and Radarr applications using their in-cluster URLs and API keys. Add the supplied ShowRSS feed as an RSS feed; keep its private feed URL in an encrypted SOPS Secret or enter it directly in the UI without committing it to Git. Enable RSS sync, leave automatic search disabled initially, and use interactive search until sources are verified.
+- Sync Prowlarr indexers to Sonarr and Radarr only where relevant. Use only indexers and sources for content you are authorised to access.
+
+## Resource sizing
+
+The Raspberry Pi 5 has 8 GB RAM and runs a single-node cluster. Resource requests/limits should be measured after the first deployment; avoid aggressive memory limits before observing real usage. Monitoring is prepared as an optional later stage and remains disabled by default.
