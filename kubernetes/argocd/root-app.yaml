@@ -11,9 +11,6 @@ spec:
     repoURL: https://github.com/pfinnega/home-media-k8s.git
     targetRevision: main
     path: kubernetes/apps
-    directory:
-      recurse: true
-      exclude: "{**/*.md,**/*.example.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
