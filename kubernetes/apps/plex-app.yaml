@@ -8,7 +8,7 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: home-media
   sources:
     - repoURL: ghcr.io/bjw-s-labs/helm
       chart: app-template
