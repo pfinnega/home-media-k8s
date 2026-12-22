@@ -4,12 +4,14 @@ The `media-backup` Argo CD Application is intentionally manual-sync. Its CronJob
 
 ## Bootstrap the Restic password
 
-Run from the repository root in PowerShell after SOPS and the age recipient are configured. This generates a random 256-bit password, creates a temporary Secret manifest outside the repository, encrypts it with SOPS, and moves only the encrypted file into the repository. It does not print the password.
+Install SOPS 3.12.1 or later on Windows (for example, `winget install -e --id SecretsOPerationS.SOPS`) and verify with `sops --version`. Run from the repository root in PowerShell after SOPS and the age recipient are configured. This generates a random 256-bit password, copies it to the clipboard so you can save it in your password manager, creates a temporary Secret manifest outside the repository, encrypts it with SOPS, and moves only the encrypted file into the repository. It does not print the password.
 
 ```powershell
 $repo = (Get-Location).Path
 $bytes = New-Object byte[] 32
-[System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
 $password = [Convert]::ToBase64String($bytes)
 $secretYaml = @"
 apiVersion: v1
@@ -21,11 +23,13 @@ type: Opaque
 stringData:
   password: "$password"
 "@
+Set-Clipboard -Value $password
+Read-Host 'Save the clipboard password in your password manager, then press Enter'
 $tempFile = Join-Path $env:TEMP 'restic-password.yaml'
 $encryptedFile = Join-Path $repo 'kubernetes/backup/restic-password.sops.yaml'
 [System.IO.File]::WriteAllText($tempFile, $secretYaml, [System.Text.UTF8Encoding]::new($false))
 sops --encrypt --in-place $tempFile
-Move-Item -Force $tempFile $encryptedFile
+Move-Item $tempFile $encryptedFile
 Remove-Variable password, bytes, secretYaml
 ```
 
