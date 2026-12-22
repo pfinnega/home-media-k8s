@@ -1,0 +1,51 @@
+---
+- name: Verify supported Raspberry Pi OS architecture
+  ansible.builtin.assert:
+    that:
+      - ansible_architecture in ["aarch64", "armv7l"]
+    fail_msg: "This playbook expects a Raspberry Pi OS ARM installation."
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ hostname }}"
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ timezone }}"
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+      - nfs-common
+      - rsync
+      - jq
+      - age
+      - unattended-upgrades
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure application group exists
+  ansible.builtin.group:
+    name: "{{ system_user }}"
+    gid: "{{ system_gid }}"
+    state: present
+
+- name: Ensure application user exists
+  ansible.builtin.user:
+    name: "{{ system_user }}"
+    uid: "{{ system_uid }}"
+    group: "{{ system_user }}"
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Ensure K3s storage root exists
+  ansible.builtin.file:
+    path: "{{ local_storage_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
