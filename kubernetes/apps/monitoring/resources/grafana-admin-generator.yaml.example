@@ -7,4 +7,4 @@ metadata:
       exec:
         path: ksops
 files:
-  - ../secrets/grafana-admin.sops.yaml
+  - ./secrets/grafana-admin.sops.yaml
