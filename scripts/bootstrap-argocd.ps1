@@ -4,6 +4,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+if (-not (Test-Path -LiteralPath $AgeKeyFile)) {
     throw "Age private key file not found at $AgeKeyFile"
 }
 
