@@ -7,3 +7,4 @@ resources:
   - media-appset.yaml
   - plex-app.yaml
   - monitoring-app.yaml
+  - backup-app.yaml
