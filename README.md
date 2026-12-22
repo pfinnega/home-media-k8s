@@ -48,7 +48,7 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 3. Render the PV/PVC and application Helm values from central variables: `ansible-playbook -i localhost, ansible/render-storage.yml` and `ansible-playbook -i localhost, ansible/render-app-values.yml`. Inspect and commit the generated diffs.
 4. Run the non-mutating preflight: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags preflight`.
 5. Install SOPS 3.12.1 or later on Windows and keep the age private key securely backed up. See [docs/secrets.md](docs/secrets.md).
-6. Review NAS permissions for UID/GID 1000 and ensure the media/download directory tree exists.
+6. Review NAS permissions for UID/GID 1000. The NFS role tests create/rename/delete and hardlink support, then creates any missing media/download/backup directories as UID/GID 1000 without changing existing directory permissions.
 7. After preflight succeeds, prepare the Pi and install K3s: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags prepare,k3s`.
 8. Configure Windows `kubectl` access through the SSH tunnel and run `scripts/bootstrap-argocd.ps1`; see [docs/bootstrap.md](docs/bootstrap.md). The script installs pinned Argo CD, provisions `sops-age`, configures KSOPS in the repo-server, and applies the root Application.
 9. Create and commit SOPS-encrypted Proton VPN and ShowRSS Secret manifests. Do not put credentials or the personal feed URL in ordinary YAML, shell history, or GitHub Actions logs.
