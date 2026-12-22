@@ -1,0 +1,15 @@
+---
+- name: Render Kubernetes storage manifests from central Ansible variables
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - group_vars/all.yml
+  vars:
+    nfs_pv_capacity: "1Ti"
+  tasks:
+    - name: Render the NAS NFS PersistentVolume and PersistentVolumeClaim
+      ansible.builtin.template:
+        src: templates/nas-media-pv-pvc.yaml.j2
+        dest: "{{ playbook_dir }}/../kubernetes/storage/nas-media-pv-pvc.yaml"
+        mode: "0644"
