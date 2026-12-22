@@ -8,6 +8,8 @@ ansible/inventory/*secret*
 keys.txt
 age*.txt
 age.key
+restic-password.txt
+*.resticpass
 *.agekey
 .sops-private*
 
