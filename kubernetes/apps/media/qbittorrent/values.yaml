@@ -7,6 +7,22 @@ controllers:
     # Native Kubernetes sidecar: Gluetun starts and passes its VPN health
     # startup probe before Kubernetes starts the qBittorrent app container.
     initContainers:
+      seed-config:
+        image:
+          repository: busybox
+          tag: '1.37.0'
+          pullPolicy: IfNotPresent
+        command:
+          - /bin/sh
+          - -ec
+          - |
+            mkdir -p /config/qBittorrent
+            if [ ! -f /config/qBittorrent/qBittorrent.conf ]; then
+              cp /defaults/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
+            fi
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
       gluetun:
         restartPolicy: Always
         image:
@@ -89,8 +105,20 @@ persistence:
     size: 2Gi
     storageClass: local-path
     retain: true
-    globalMounts:
-      - path: /config
+    advancedMounts:
+      main:
+        seed-config:
+          - path: /config
+        main:
+          - path: /config
+  defaults:
+    type: configMap
+    name: qbittorrent-defaults
+    advancedMounts:
+      main:
+        seed-config:
+          - path: /defaults
+            readOnly: true
   media:
     type: persistentVolumeClaim
     existingClaim: nas-media
