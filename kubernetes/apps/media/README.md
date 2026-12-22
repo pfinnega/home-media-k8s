@@ -17,7 +17,7 @@ Check that the NAS export permits create, rename, and delete operations for UID/
 
 ## Protect the private ShowRSS feed
 
-Keep the previously supplied personal ShowRSS feed URL in a SOPS-encrypted manifest under `kubernetes/apps/media/prowlarr/secrets/showrss-feed.sops.yaml`. Use a Kubernetes Secret manifest with `metadata.name: showrss-feed`, `metadata.namespace: media`, and a `stringData.SHOWRSS_FEED_URL` field, then encrypt it with `sops --encrypt --in-place`. Copy `resources/showrss-generator.yaml.example` to `resources/showrss-generator.yaml` and add it to the `generators:` list in `resources/kustomization.yaml`; the Prowlarr ApplicationSet source includes that path and will create the Secret in namespace `media`. Prowlarr does not read this Secret directly because it stores RSS feed definitions in its own application database. Decrypt the file locally when configuring the feed in the Prowlarr UI, and never commit or paste the plaintext URL.
+Keep the previously supplied personal ShowRSS feed URL in a SOPS-encrypted manifest under `kubernetes/apps/media/prowlarr/resources/secrets/showrss-feed.sops.yaml`. Use a Kubernetes Secret manifest with `metadata.name: showrss-feed`, `metadata.namespace: media`, and a `stringData.SHOWRSS_FEED_URL` field, then encrypt it with `sops --encrypt --in-place`. Copy `resources/showrss-generator.yaml.example` to `resources/showrss-generator.yaml` and add it to the `generators:` list in `resources/kustomization.yaml`; the Prowlarr ApplicationSet source includes that path and will create the Secret in namespace `media`. Prowlarr does not read this Secret directly because it stores RSS feed definitions in its own application database. Decrypt the file locally when configuring the feed in the Prowlarr UI, and never commit or paste the plaintext URL.
 
 ## LAN access
 
@@ -32,7 +32,7 @@ These routes are HTTP-only and intended for the trusted LAN. Do not configure ro
 
 ## Provision the Proton VPN Secret
 
-The qBittorrent ApplicationSet child is manual-sync until the `proton-vpn` Secret exists. Create a plaintext Secret manifest locally at `kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml` with this shape (never commit it before encryption):
+The qBittorrent ApplicationSet child is manual-sync until the `proton-vpn` Secret exists. Create a plaintext Secret manifest locally at `kubernetes/apps/media/qbittorrent/resources/secrets/proton-vpn.sops.yaml` with this shape (never commit it before encryption):
 
 ```yaml
 apiVersion: v1
@@ -48,7 +48,7 @@ stringData:
 Encrypt it in place with SOPS, then copy `resources/proton-vpn-generator.yaml.example` to `resources/proton-vpn-generator.yaml` and add that generator to `resources/kustomization.yaml`:
 
 ```powershell
-sops --encrypt --in-place kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
+sops --encrypt --in-place kubernetes/apps/media/qbittorrent/resources/secrets/proton-vpn.sops.yaml
 ```
 
 Commit only the encrypted Secret and generator changes. Confirm the Argo CD KSOPS repo-server is Healthy, verify the `proton-vpn` Secret is generated in namespace `media`, then manually Sync the `qbittorrent` Application. Do not sync it before the Secret exists. Never send the WireGuard private key in chat or commit it in plaintext.
