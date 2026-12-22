@@ -6,4 +6,4 @@ Bootstrap the Secret from the operator workstation using the procedure in [docs/
 
 The KSOPS image is multi-architecture (including linux/arm64) and embeds SOPS 3.12.2, which supports this repository's hybrid post-quantum age identity.
 
-The repo-server uses its bundled Kustomize binary; KSOPS is installed as an exec plugin only. If a future Argo CD upgrade changes the repo-server container name, home directory, or Kustomize plugin requirements, review this patch before upgrading.
+The init container runs `ksops install --with-kustomize`, then mounts both the matching KSOPS and Kustomize binaries into the repo-server. The age identity is mounted read-only at `/.config/sops/age/keys.txt` and `XDG_CONFIG_HOME` is set to `/.config`. If a future Argo CD upgrade changes the repo-server container name, binary paths, or Kustomize plugin requirements, review this patch before upgrading.
