@@ -1,53 +1,113 @@
-# Secrets: age + SOPS
+# Secrets management: SOPS, age and KSOPS
 
-No real credentials or personal feed URLs belong in plaintext Git. The repository's `.sops.yaml` currently contains a deliberate placeholder recipient; encryption is **not ready** until it is replaced with the user's age public recipient.
+This repository uses SOPS-encrypted Kubernetes manifests and age public-key encryption. The Windows workstation key is a hybrid post-quantum recipient (`age1pq1...`). Its long public representation (about 1,959 characters) is expected; do not replace it with a classic X25519 key merely to shorten it.
 
-## 1. Create and protect an age key
+## Compatibility
 
-On a trusted workstation (not the Pi), install `age` and `sops`, then create a key:
+- age CLI: 1.4.0 on the Windows workstation.
+- SOPS: use 3.12.1 or later locally.
+- KSOPS: v4.5.1 in the Argo CD repo-server. Its embedded SOPS dependency is 3.12.2, which supports hybrid post-quantum age identities.
+- KSOPS v4.5.1 publishes a multi-architecture image including linux/arm64.
 
-```sh
-umask 077
-age-keygen -o age.key
-age-keygen -y age.key
+Review these versions before upgrading Argo CD or KSOPS.
+
+## Private key on Windows
+
+The private identity is stored at:
+
+```powershell
+$AgeKeyFile = "$HOME\.config\sops\age\keys.txt"
 ```
 
-The second command prints the public recipient (starts with `age1`). Store the private `age.key` securely offline or in a password manager with recovery access. Do not put it in this repository, on the NAS backup destination alone, or in a container image. The public recipient is safe to commit.
+Never commit this file, paste it into chat, place it in a repository, or store it on the NAS as the only recovery copy. Keep a separate encrypted backup. To print only its public recipient:
 
-Replace the placeholder recipient in `.sops.yaml` with that public recipient. Keep the private key separately backed up; losing it means encrypted Git secrets cannot be recovered.
-
-## 2. Create and encrypt a Kubernetes Secret locally
-
-Create a temporary plaintext Kubernetes Secret manifest on the trusted workstation. Include only required values, such as Proton VPN WireGuard settings and the ShowRSS feed URL. Do not paste plaintext into GitHub, a pull request, issue, or chat.
-
-Example workflow (replace the local filename and namespace as appropriate):
-
-```sh
-export SOPS_AGE_KEY_FILE="$PWD/age.key"
-sops --encrypt --in-place kubernetes/secrets/media-credentials.sops.yaml
+```powershell
+age-keygen -y $AgeKeyFile
 ```
 
-Inspect the result and confirm secret values are encrypted before committing. The encrypted file should retain a `.sops.yaml` suffix so the repository creation rule matches it. Ensure temporary plaintext files are excluded from Git and securely removed after encryption.
+## Bootstrap Argo CD
 
-## 3. ArgoCD decryption is a required bootstrap step
+First install Argo CD and confirm the `argocd` namespace exists. Then create the private-key Secret directly in Kubernetes from PowerShell:
 
-SOPS encryption at rest does not make ArgoCD decrypt files automatically. Before adding encrypted Secret manifests to an ArgoCD-synchronised Kustomize path, install and configure a supported repo-server decryption integration (for example KSOPS) and provide the age private key to that integration through a controlled bootstrap procedure.
+```powershell
+$AgeKeyFile = "$HOME\.config\sops\age\keys.txt"
+kubectl create secret generic sops-age `
+  --namespace argocd `
+  --from-file=keys.txt="$AgeKeyFile" `
+  --dry-run=client -o yaml | kubectl apply -f -
+```
 
-That integration is intentionally **not configured yet**. Do not place encrypted Secret manifests under an automatically synced path until the repo-server can decrypt them and a test proves that plaintext is not exposed in Git or logs. The age private key must never be committed.
+Confirm only that the Secret object exists; do not print its data:
 
-## 4. Secret rotation and recovery
+```powershell
+kubectl get secret sops-age -n argocd
+```
 
-- Rotate credentials at their issuing service, then re-encrypt and commit the updated Secret.
-- Restrict access to the age private key and keep a tested recovery copy separate from the NAS.
-- Back up encrypted Git state and application configuration; do not assume encrypted files alone contain all app state.
-- Treat rendered Kubernetes Secret objects and repo-server temporary files as sensitive.
-- Never print decrypted manifests or secret values in CI logs.
+The root Argo CD application installs `argocd-ksops`, which enables Kustomize exec plugins, installs KSOPS v4.5.1 in the repo-server, mounts the `sops-age` Secret read-only, and sets `SOPS_AGE_KEY_FILE`. Check the rollout:
 
-## Current status
+```powershell
+kubectl rollout status deployment/argocd-repo-server -n argocd
+```
 
-- SOPS creation rule: present, but recipient is still a placeholder.
-- age keypair: not created or supplied.
-- ArgoCD repo-server decryption: not installed/configured.
-- Encrypted application secrets: none committed.
+Do not sync applications containing encrypted resources until this rollout is healthy.
 
-These are deliberate gates, not deployment-ready secrets automation.
+## Encrypt a Kubernetes Secret
+
+Create a plaintext Kubernetes Secret manifest locally. Do not commit the plaintext file. Use a filename ending in `.sops.yaml` under `kubernetes/`, so the repository's `.sops.yaml` creation rule selects the post-quantum recipient.
+
+Example structure (replace the placeholder locally):
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: proton-vpn
+  namespace: media
+type: Opaque
+stringData:
+  wireguard-private-key: REPLACE_LOCALLY
+```
+
+Save as `kubernetes/apps/secrets/proton-vpn.sops.yaml`, then encrypt in place:
+
+```powershell
+sops --encrypt --in-place kubernetes/apps/secrets/proton-vpn.sops.yaml
+```
+
+Only commit the encrypted file. `.gitignore` permits `*.sops.yaml` files while ignoring ordinary YAML files under secrets directories. Verify local decryption before committing:
+
+```powershell
+sops --decrypt kubernetes/apps/secrets/proton-vpn.sops.yaml
+```
+
+Treat decrypted output as sensitive; do not redirect it to a tracked file or paste it into logs or chat.
+
+## KSOPS generator
+
+Each Kustomize application consuming encrypted manifests must include a KSOPS generator, for example:
+
+```yaml
+apiVersion: viaduct.ai/v1
+kind: ksops
+metadata:
+  name: media-secrets
+  annotations:
+    config.kubernetes.io/function: |
+      exec:
+        path: ksops
+files:
+  - ./secrets/proton-vpn.sops.yaml
+```
+
+Add the generator manifest to the relevant Kustomize `generators:` list. Do not place plaintext Secret manifests in Git.
+
+## Recovery and rotation
+
+- Losing the age private key means encrypted Git history cannot be decrypted.
+- Keep an encrypted recovery copy outside the NAS.
+- Do not replace the current key until every encrypted file has been re-encrypted and every consumer has the replacement key.
+- If compromise is suspected, create a replacement key, update the recipient, re-encrypt secrets, deploy the replacement identity to Argo CD, and remove the old identity only after validating the migration.
+
+## Current deployment boundary
+
+The KSOPS integration is represented as code but is not active until Argo CD is installed, the `sops-age` Secret is created in the cluster, and the repo-server rollout succeeds. No private key is stored in this repository.
