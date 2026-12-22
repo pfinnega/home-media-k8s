@@ -2,6 +2,22 @@
 
 This procedure assumes the Pi has K3s installed by Ansible and that its SSH user and reserved LAN address have been filled into `ansible/inventory/hosts.yml`. The Argo CD installation is pinned to v3.6.7; update it deliberately rather than using the moving `stable` manifest.
 
+## 0. Update the Windows checkout
+
+If you have not cloned the repository yet, or want to update the existing checkout under your Development folder:
+
+```powershell
+$CheckoutPath = Join-Path $HOME 'Development\Checkouts\home-media-k8s'
+if (Test-Path -LiteralPath $CheckoutPath) {
+    git -C $CheckoutPath pull --ff-only
+} else {
+    git clone https://github.com/pfinnega/home-media-k8s.git $CheckoutPath
+}
+Set-Location $CheckoutPath
+```
+
+Resolve any local Git changes before pulling; the command deliberately uses fast-forward-only updates and will not overwrite local work.
+
 ## 1. Prepare a local kubectl context
 
 Install a compatible `kubectl` on Windows. Create a local kubeconfig directory, then copy the K3s admin kubeconfig from the Pi. Replace the example SSH user/address with the actual inventory values:
