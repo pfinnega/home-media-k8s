@@ -7,15 +7,16 @@ ansible/inventory/*secret*
 # SOPS / age private material
 keys.txt
 age*.txt
+age.key
 *.agekey
 .sops-private*
 
 # Kubernetes credentials and rendered secrets
 *.kubeconfig
 kubeconfig
-secrets/
-!*.sops.yaml
-!*.sops.yml
+**/secrets/*.yaml
+!**/secrets/*.sops.yaml
+!**/secrets/*.sops.yml
 
 # Local state and editor files
 .terraform/
