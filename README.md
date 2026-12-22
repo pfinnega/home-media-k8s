@@ -43,15 +43,15 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 
 ## First-time setup
 
-1. Review `ansible/inventory/hosts.yml` and `ansible/group_vars/all.yml`.
+1. Review `ansible/inventory/hosts.yml` and `ansible/group_vars/all.yml`; replace the Pi address and SSH account placeholders.
 2. Install Ansible dependencies: `ansible-galaxy install -r ansible/requirements.yml`.
-3. Render the PV/PVC and application Helm values from the central variables: `ansible-playbook -i localhost, ansible/render-storage.yml` and `ansible-playbook -i localhost, ansible/render-app-values.yml`; inspect the Git diff and commit generated files.
-4. Run the preflight playbook before making changes: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags preflight`.
-5. Install SOPS 3.12.1 or later on Windows and retain the age private key securely. Commit only SOPS-encrypted Secret manifests; see [docs/secrets.md](docs/secrets.md).
-6. After Argo CD is installed, create the `sops-age` Secret in the `argocd` namespace from the workstation's private key file. The root application installs the KSOPS repo-server integration from `kubernetes/argocd/ksops`.
-7. Create the Proton VPN Secret and the private ShowRSS feed Secret using SOPS. Do not put credentials or the personal feed URL in ordinary YAML, shell history, or GitHub Actions logs.
-8. Review NAS permissions for UID/GID 1000 and test create/rename/delete. Ensure the downloads and media directories exist.
-9. Bootstrap K3s and Argo CD only after the preflight checks pass. Confirm the `nas-media` PVC is Bound before syncing media apps.
+3. Render the PV/PVC and application Helm values from central variables: `ansible-playbook -i localhost, ansible/render-storage.yml` and `ansible-playbook -i localhost, ansible/render-app-values.yml`. Inspect and commit the generated diffs.
+4. Run the non-mutating preflight: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags preflight`.
+5. Install SOPS 3.12.1 or later on Windows and keep the age private key securely backed up. See [docs/secrets.md](docs/secrets.md).
+6. Review NAS permissions for UID/GID 1000 and ensure the media/download directory tree exists.
+7. After preflight succeeds, prepare the Pi and install K3s: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags prepare,k3s`.
+8. Configure Windows `kubectl` access through the SSH tunnel and run `scripts/bootstrap-argocd.ps1`; see [docs/bootstrap.md](docs/bootstrap.md). The script installs pinned Argo CD, provisions `sops-age`, and applies the root Application.
+9. Create and commit SOPS-encrypted Proton VPN and ShowRSS Secret manifests. Do not put credentials or the personal feed URL in ordinary YAML, shell history, or GitHub Actions logs.
 10. Add router DNS records for the `.home.arpa` hostnames, pointing at the Pi's reserved LAN address.
 
 ## Important operational settings
@@ -78,4 +78,4 @@ Plex hardware transcoding on Raspberry Pi 5 is not assumed to work. Start with d
 
 ## Documentation
 
-See [config/README.md](config/README.md), [docs/operations.md](docs/operations.md), [docs/secrets.md](docs/secrets.md) and [docs/backups.md](docs/backups.md) for variable ownership, security and operating procedures.
+See [config/README.md](config/README.md), [docs/bootstrap.md](docs/bootstrap.md), [docs/operations.md](docs/operations.md), [docs/secrets.md](docs/secrets.md) and [docs/backups.md](docs/backups.md) for variable ownership, security and operating procedures.
