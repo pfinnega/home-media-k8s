@@ -7,4 +7,4 @@ metadata:
       exec:
         path: ksops
 files:
-  - ../secrets/showrss-feed.sops.yaml
+  - ./secrets/showrss-feed.sops.yaml
