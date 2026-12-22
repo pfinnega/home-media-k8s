@@ -39,4 +39,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Argo CD repo-server did not restart successful
 & kubectl apply -f kubernetes/argocd/root-app.yaml
 if ($LASTEXITCODE -ne 0) { throw 'Could not apply the root Argo CD Application.' }
 
-Write-Host 'Argo CD bootstrap submitted. Check the argocd-ksops Application and repo-server rollout before syncing encrypted workloads.'
+Write-Host 'Argo CD bootstrap submitted. Check the repo-server rollout before syncing encrypted workloads.'
