@@ -19,7 +19,7 @@ service:
     ports:
       http:
         port: 9696
-        protocol: HTTP
+        protocol: TCP
 ingress:
   main:
     className: traefik
