@@ -31,14 +31,22 @@ From the repository root, run:
 
 The script installs the pinned Argo CD v3.6.7 upstream manifest, waits for the repo-server, creates the `sops-age` Secret from the local private age key file, patches `argocd-cm` and the repo-server to install KSOPS plus its matching Kustomize binary, waits for the patched repo-server rollout, and then applies `kubernetes/argocd/root-app.yaml`. The private key is sent directly to the Kubernetes API and is not written to Git. K3s is configured with Kubernetes Secret encryption at rest.
 
-## 3. Validate
+## 3. Validate and access the Argo CD UI
 
 ```powershell
 kubectl get applications -n argocd
 kubectl rollout status deployment/argocd-repo-server -n argocd
 ```
 
-Confirm the repo-server rollout is complete before adding or syncing encrypted Secret manifests. The root Application creates the media storage Application, media ApplicationSet, standalone Plex Application, optional monitoring Application and suspended backup Application.
+Confirm the repo-server rollout is complete before adding or syncing encrypted Secret manifests. To access the Argo CD UI without exposing it on the LAN, retrieve the initial admin password locally and port-forward the service:
+
+```powershell
+$encoded = kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}'
+[System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded))
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+```
+
+Open `https://localhost:8080`, sign in as `admin`, and change the initial password. Keep the password in a password manager. The root Application creates the media storage Application, media ApplicationSet, standalone Plex Application, optional monitoring Application and suspended backup Application.
 
 ## Notes
 
