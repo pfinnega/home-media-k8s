@@ -1,9 +1,7 @@
-# Argo CD KSOPS integration
+# Argo CD KSOPS bootstrap patch
 
-This overlay patches the Argo CD ConfigMap and repo-server Deployment to run KSOPS v4.5.1. It assumes Argo CD was installed first and that the `sops-age` Secret already exists in the `argocd` namespace.
+This directory contains strategic/merge patch files applied by `scripts/bootstrap-argocd.ps1` after the pinned Argo CD install and after the `sops-age` Secret has been created. It is intentionally not an Argo CD Application or a standalone Kustomize overlay: the patches modify the already-installed `argocd-cm` ConfigMap and `argocd-repo-server` Deployment.
 
-Bootstrap the Secret from the operator workstation using the procedure in [docs/secrets.md](../../../docs/secrets.md). The private age identity must never be committed to Git.
+The repo-server init container runs `ksops install --with-kustomize`, then mounts both the matching KSOPS and Kustomize binaries. The age identity is mounted read-only at `/.config/sops/age/keys.txt`; `XDG_CONFIG_HOME` and `SOPS_AGE_KEY_FILE` are set accordingly.
 
-The KSOPS image is multi-architecture (including linux/arm64) and embeds SOPS 3.12.2, which supports this repository's hybrid post-quantum age identity.
-
-The init container runs `ksops install --with-kustomize`, then mounts both the matching KSOPS and Kustomize binaries into the repo-server. The age identity is mounted read-only at `/.config/sops/age/keys.txt` and `XDG_CONFIG_HOME` is set to `/.config`. If a future Argo CD upgrade changes the repo-server container name, binary paths, or Kustomize plugin requirements, review this patch before upgrading.
+After applying the patches, wait for `kubectl rollout status deployment/argocd-repo-server -n argocd` before syncing any SOPS-encrypted resources. Re-run the patch commands after replacing/upgrading the Argo CD repo-server Deployment.
