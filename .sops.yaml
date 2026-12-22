@@ -1,0 +1,6 @@
+creation_rules:
+  # Encrypt Kubernetes Secret manifests. Configure the recipient using:
+  #   sops updatekeys -y <file>
+  # Replace the example recipient before encrypting any file.
+  - path_regex: kubernetes/.*\.sops\.ya?ml$
+    age: "age1REPLACE_WITH_YOUR_PUBLIC_RECIPIENT"
