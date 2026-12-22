@@ -1,0 +1,38 @@
+---
+- name: Render media Helm values from central Ansible variables
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - group_vars/all.yml
+  tasks:
+    - name: Render shared media values
+      ansible.builtin.template:
+        src: templates/media-common-values.yaml.j2
+        dest: ../kubernetes/apps/media/common-values.yaml
+        mode: '0644'
+    - name: Render Sonarr values
+      ansible.builtin.template:
+        src: templates/sonarr-values.yaml.j2
+        dest: ../kubernetes/apps/media/sonarr/values.yaml
+        mode: '0644'
+    - name: Render Radarr values
+      ansible.builtin.template:
+        src: templates/radarr-values.yaml.j2
+        dest: ../kubernetes/apps/media/radarr/values.yaml
+        mode: '0644'
+    - name: Render Prowlarr values
+      ansible.builtin.template:
+        src: templates/prowlarr-values.yaml.j2
+        dest: ../kubernetes/apps/media/prowlarr/values.yaml
+        mode: '0644'
+    - name: Render qBittorrent and Gluetun values
+      ansible.builtin.template:
+        src: templates/qbittorrent-values.yaml.j2
+        dest: ../kubernetes/apps/media/qbittorrent/values.yaml
+        mode: '0644'
+    - name: Render Plex values
+      ansible.builtin.template:
+        src: templates/plex-values.yaml.j2
+        dest: ../kubernetes/apps/plex/values.yaml
+        mode: '0644'
