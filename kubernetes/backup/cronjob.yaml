@@ -4,8 +4,8 @@ metadata:
   name: restic-media-config
   namespace: media
 spec:
-  schedule: "17 3 * * *"
-  timeZone: "Europe/Dublin"
+  schedule: '17 3 * * *'
+  timeZone: Europe/Dublin
   suspend: true
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
@@ -20,7 +20,7 @@ spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
           nodeSelector:
-            kubernetes.io/hostname: "raspberrypi"
+            kubernetes.io/hostname: raspberrypi
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
@@ -44,7 +44,7 @@ spec:
                   restic forget --keep-daily 30 --prune
               env:
                 - name: RESTIC_REPOSITORY
-                  value: "/mnt/media/shared/backups/restic"
+                  value: /mnt/media/shared/backups/restic
                 - name: RESTIC_PASSWORD
                   valueFrom:
                     secretKeyRef:
