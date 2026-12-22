@@ -5,8 +5,6 @@
   gather_facts: false
   vars_files:
     - group_vars/all.yml
-  vars:
-    nfs_pv_capacity: "1Ti"
   tasks:
     - name: Render the NAS NFS PersistentVolume and PersistentVolumeClaim
       ansible.builtin.template:
