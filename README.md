@@ -50,7 +50,7 @@ All media-processing containers must see the same NAS mount at `/mnt/media`. Thi
 5. Install SOPS 3.12.1 or later on Windows and keep the age private key securely backed up. See [docs/secrets.md](docs/secrets.md).
 6. Review NAS permissions for UID/GID 1000 and ensure the media/download directory tree exists.
 7. After preflight succeeds, prepare the Pi and install K3s: `ansible-playbook -i ansible/inventory/hosts.yml ansible/site.yml --tags prepare,k3s`.
-8. Configure Windows `kubectl` access through the SSH tunnel and run `scripts/bootstrap-argocd.ps1`; see [docs/bootstrap.md](docs/bootstrap.md). The script installs pinned Argo CD, provisions `sops-age`, and applies the root Application.
+8. Configure Windows `kubectl` access through the SSH tunnel and run `scripts/bootstrap-argocd.ps1`; see [docs/bootstrap.md](docs/bootstrap.md). The script installs pinned Argo CD, provisions `sops-age`, configures KSOPS in the repo-server, and applies the root Application.
 9. Create and commit SOPS-encrypted Proton VPN and ShowRSS Secret manifests. Do not put credentials or the personal feed URL in ordinary YAML, shell history, or GitHub Actions logs.
 10. Add router DNS records for the `.home.arpa` hostnames, pointing at the Pi's reserved LAN address.
 
