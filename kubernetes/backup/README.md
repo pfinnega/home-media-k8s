@@ -4,7 +4,7 @@ The `media-backup` Argo CD Application is intentionally manual-sync. Its CronJob
 
 ## Bootstrap the Restic password
 
-Install SOPS 3.12.1 or later on Windows (for example, `winget install -e --id SecretsOPerationS.SOPS`) and verify with `sops --version`. Run from the repository root in PowerShell after SOPS and the age recipient are configured. This generates a random 256-bit password, copies it to the clipboard so you can save it in your password manager, creates a temporary Secret manifest outside the repository, encrypts it with SOPS, and moves only the encrypted file into the repository. It does not print the password.
+Install and verify SOPS using the checksum-verified Windows procedure in [docs/secrets.md](../../docs/secrets.md). Run from the repository root in PowerShell after SOPS and the age recipient are configured. This generates a random 256-bit password, copies it to the clipboard so you can save it in your password manager, creates a temporary Secret manifest outside the repository, encrypts it with SOPS, and moves only the encrypted file into the repository. It does not print the password.
 
 ```powershell
 $repo = (Get-Location).Path
