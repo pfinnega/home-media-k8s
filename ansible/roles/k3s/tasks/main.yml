@@ -1,0 +1,22 @@
+---
+- name: Install K3s server on the initial single node
+  ansible.builtin.shell: |
+    set -o pipefail
+    curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 0640 --node-name {{ k3s_node_name }}" {% if k3s_version | length > 0 %}INSTALL_K3S_VERSION="{{ k3s_version }}" {% endif %}sh -
+  args:
+    executable: /bin/bash
+    creates: /usr/local/bin/k3s
+
+- name: Ensure K3s is enabled and running
+  ansible.builtin.systemd:
+    name: k3s
+    enabled: true
+    state: started
+
+- name: Wait for Kubernetes API
+  ansible.builtin.command: /usr/local/bin/k3s kubectl get nodes
+  register: k3s_nodes
+  changed_when: false
+  retries: 20
+  delay: 15
+  until: k3s_nodes.rc == 0
