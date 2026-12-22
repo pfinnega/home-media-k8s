@@ -19,13 +19,13 @@ spec:
         - name: install-ksops
           image: viaductoss/ksops:v4.5.1
           imagePullPolicy: IfNotPresent
-          # The init container only copies the KSOPS binary into an emptyDir volume.
           securityContext:
             runAsUser: 0
             runAsNonRoot: false
           command:
             - /usr/local/bin/ksops
             - install
+            - --with-kustomize
             - /custom-tools
           volumeMounts:
             - name: ksops-tools
@@ -34,13 +34,16 @@ spec:
         - name: argocd-repo-server
           env:
             - name: XDG_CONFIG_HOME
-              value: /home/argocd/.config
+              value: /.config
             - name: SOPS_AGE_KEY_FILE
-              value: /home/argocd/.config/sops/age/keys.txt
+              value: /.config/sops/age/keys.txt
           volumeMounts:
+            - name: ksops-tools
+              mountPath: /usr/local/bin/kustomize
+              subPath: kustomize
             - name: ksops-tools
               mountPath: /usr/local/bin/ksops
               subPath: ksops
             - name: sops-age
-              mountPath: /home/argocd/.config/sops/age
+              mountPath: /.config/sops/age
               readOnly: true
