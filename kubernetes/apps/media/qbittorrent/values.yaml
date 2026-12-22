@@ -32,6 +32,7 @@ controllers:
         env:
           VPN_SERVICE_PROVIDER: protonvpn
           VPN_TYPE: wireguard
+          VPN_INTERFACE: tun0
           SERVER_COUNTRIES: Ireland
           FIREWALL_INPUT_PORTS: '8080'
           TZ: Europe/Dublin
