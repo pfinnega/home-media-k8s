@@ -5,7 +5,7 @@ This repository uses SOPS-encrypted Kubernetes manifests and age public-key encr
 ## Compatibility
 
 - age CLI: 1.4.0 on the Windows workstation.
-- SOPS: use 3.12.1 or later locally.
+- SOPS: use 3.12.1 or later locally; the documented Windows install pins v3.13.3.
 - KSOPS: v4.5.1 in the Argo CD repo-server. Its embedded SOPS dependency is 3.12.2, which supports hybrid post-quantum age identities.
 - KSOPS v4.5.1 publishes a multi-architecture image including linux/arm64.
 
@@ -13,7 +13,27 @@ Review these versions before upgrading Argo CD or KSOPS.
 
 ## Windows tooling
 
-Install SOPS 3.12.1 or later (for example with `winget install -e --id SecretsOPerationS.SOPS`) and verify `sops --version`. The hybrid post-quantum age identity requires a recent SOPS build; do not use an older 3.8.x package.
+Install the official SOPS v3.13.3 Windows binary. The WinGet community manifest can lag behind the current release, so download the signed upstream release asset and verify its published SHA-256 checksum:
+
+
+```powershell
+$SopsVersion = '3.13.3'
+$InstallDir = Join-Path $HOME 'bin'
+New-Item -ItemType Directory -Force $InstallDir | Out-Null
+$SopsPath = Join-Path $InstallDir 'sops.exe'
+$SopsUrl = "https://github.com/getsops/sops/releases/download/v$SopsVersion/sops-v$SopsVersion.amd64.exe"
+Invoke-WebRequest -Uri $SopsUrl -OutFile $SopsPath
+$ExpectedSha256 = 'a4a9a398858fe8b2ef72d9686d930bf7c5cece9be74ad83ac3b53cfdd70e6b1c'
+$ActualSha256 = (Get-FileHash -LiteralPath $SopsPath -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($ActualSha256 -ne $ExpectedSha256) {
+    Remove-Item -Force $SopsPath
+    throw 'SOPS checksum verification failed.'
+}
+$env:Path = "$InstallDir;$env:Path"
+sops --version
+```
+
+The checksum is published on the [official SOPS v3.13.3 release](https://github.com/getsops/sops/releases/tag/v3.13.3). This command is for Windows x64; use the corresponding official ARM64 asset on Windows ARM. Add `$HOME\bin` to your user PATH if you want `sops` available in future PowerShell sessions.
 
 ## Private key on Windows
 
