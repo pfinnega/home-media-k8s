@@ -1,0 +1,78 @@
+controllers:
+  main:
+    pod:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    containers:
+      main:
+        image:
+          repository: lscr.io/linuxserver/qbittorrent
+          tag: latest
+          pullPolicy: IfNotPresent
+        env:
+          WEBUI_PORT: '8080'
+          TORRENTING_PORT: '6881'
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+      gluetun:
+        dependsOn: main
+        image:
+          repository: qmcgaw/gluetun
+          tag: v3.40.0
+          pullPolicy: IfNotPresent
+        env:
+          VPN_SERVICE_PROVIDER: protonvpn
+          VPN_TYPE: wireguard
+          SERVER_COUNTRIES: Ireland
+          FIREWALL_INPUT_PORTS: '8080'
+          TZ: Europe/Dublin
+        envFrom:
+          - secret: proton-vpn
+        securityContext:
+          runAsUser: 0
+          capabilities:
+            add:
+              - NET_ADMIN
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        port: 8080
+        protocol: HTTP
+ingress:
+  main:
+    className: traefik
+    hosts:
+      - host: qbittorrent.home.arpa
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+persistence:
+  config:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: 2Gi
+    storageClass: local-path
+    retain: true
+    globalMounts:
+      - path: /config
+  media:
+    type: persistentVolumeClaim
+    existingClaim: nas-media
+    globalMounts:
+      - path: /mnt/media
+  tun:
+    type: hostPath
+    hostPath: /dev/net/tun
+    hostPathType: CharDevice
+    advancedMounts:
+      main:
+        gluetun:
+          - path: /dev/net/tun
