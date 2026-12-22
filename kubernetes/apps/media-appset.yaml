@@ -48,7 +48,7 @@ spec:
   # qBittorrent is intentionally manual-sync until the Proton VPN Secret exists.
   # This prevents a downloader workload from starting before VPN credentials are provisioned.
   templatePatch: |
-    {{ if .app "qbittorrent" }}
+    {{ if eq .app "qbittorrent" }}
     spec:
       syncPolicy:
         automated: null
