@@ -61,3 +61,8 @@
         src: templates/qbittorrent-configmap.yaml.j2
         dest: "{{ playbook_dir }}/../kubernetes/apps/media/qbittorrent/resources/configmap.yaml"
         mode: '0644'
+    - name: Render optional monitoring Helm values
+      ansible.builtin.template:
+        src: templates/monitoring-values.yaml.j2
+        dest: "{{ playbook_dir }}/../kubernetes/apps/monitoring/values.yaml"
+        mode: '0644'
