@@ -6,7 +6,7 @@ Before first start, you may create a short-lived Plex claim token from your Plex
 
 After the first start:
 
-1. Open `http://<PI-LAN-IP>:32400/web` from the LAN (or use the SSH tunnel for initial claiming if no token was supplied).
+1. Open `http://plex.home.arpa:32400/web` (or `http://<PI-LAN-IP>:32400/web`) from the LAN (or use the SSH tunnel for initial claiming if no token was supplied).
 2. Claim the server using your Plex account.
 3. Create one TV library with both `/mnt/media/Audio Visual/TV` and `/mnt/media/Audio Visual/TV (inactive)` as folders.
 4. Create one Movies library with `/mnt/media/Audio Visual/Movies`.
