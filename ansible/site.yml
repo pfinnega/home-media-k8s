@@ -1,0 +1,11 @@
+---
+- name: Prepare Raspberry Pi media Kubernetes node
+  hosts: media_nodes
+  become: true
+  roles:
+    - role: pi_prep
+      tags: [prepare, preflight]
+    - role: nfs_client
+      tags: [nfs, prepare]
+    - role: k3s
+      tags: [k3s]
