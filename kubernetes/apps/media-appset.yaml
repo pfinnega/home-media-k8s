@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: media-apps
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - list:
+        elements:
+          - app: sonarr
+          - app: radarr
+          - app: prowlarr
+          - app: qbittorrent
+  template:
+    metadata:
+      name: '{{ .app }}'
+      namespace: argocd
+      annotations:
+        argocd.argoproj.io/sync-wave: '10'
+    spec:
+      project: default
+      sources:
+        - repoURL: ghcr.io/bjw-s-labs/helm
+          chart: app-template
+          targetRevision: 5.4.0
+          helm:
+            valueFiles:
+              - $values/kubernetes/apps/media/common-values.yaml
+              - $values/kubernetes/apps/media/{{ .app }}/values.yaml
+        - repoURL: https://github.com/pfinnega/home-media-k8s.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: media
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+  # qBittorrent is intentionally manual-sync until the Proton VPN Secret exists.
+  # This prevents a downloader workload from starting before VPN credentials are provisioned.
+  templatePatch: |
+    {{- if eq .app "qbittorrent" }}
+    spec:
+      syncPolicy:
+        automated: null
+    {{- end }}
