@@ -7,8 +7,8 @@ The four applications are deployed by `media-appset.yaml` using the pinned bjw-s
 - All media containers use the same NAS PVC, mounted at `/mnt/media`.
 - Sonarr root folder: `/mnt/media/Audio Visual/TV`.
 - Radarr root folder: `/mnt/media/Audio Visual/Movies`.
-- qBittorrent incomplete downloads: `/mnt/media/shared/downloads/incomplete`.
-- qBittorrent completed downloads: `/mnt/media/shared/downloads/complete`.
+- qBittorrent incomplete downloads: `/mnt/media/shared/downloads/incomplete` (seeded into its first-run config).
+- qBittorrent completed downloads: `/mnt/media/shared/downloads/complete` (seeded into its first-run config).
 - Sonarr and Radarr must use those same paths when configuring the qBittorrent download client. This avoids remote path mappings and keeps imports on the same filesystem.
 - Prowlarr needs only its local configuration PVC.
 - qBittorrent and the *arr apps mount the NAS read-write. Plex mounts it read-only.
@@ -28,7 +28,7 @@ These routes are HTTP-only and intended for the trusted LAN. Do not configure ro
 
 ## qBittorrent VPN safety
 
-qBittorrent and Gluetun are containers in the same Pod and therefore share one network namespace. The Gluetun firewall is the egress kill switch. The Gluetun container requires `/dev/net/tun` and `NET_ADMIN`; the manifest mounts the host TUN character device.
+qBittorrent and Gluetun share one Pod network namespace. Gluetun is a native Kubernetes sidecar init container; its startup probe must pass the Gluetun health check before Kubernetes starts qBittorrent. If the VPN is unavailable, the qBittorrent container does not start. The Gluetun firewall remains the egress kill switch if the tunnel later drops. Gluetun requires `/dev/net/tun` and `NET_ADMIN`; the manifest mounts the host TUN character device.
 
 The qBittorrent ApplicationSet child is deliberately created without automated sync. Create the `proton-vpn` Secret in namespace `media` from a SOPS-encrypted manifest and verify the Gluetun configuration before manually syncing that child Application. Do not sync qBittorrent while the Secret is absent.
 
@@ -36,12 +36,14 @@ ProtonVPN WireGuard requires `WIREGUARD_PRIVATE_KEY`; the encrypted Secret shoul
 
 ## Initial application setup
 
-- In qBittorrent, change the initial Web UI credentials immediately and configure the two download paths above. The default qBittorrent image may print a temporary password in its logs.
+- On first start, an init container seeds qBittorrent's config with the two download paths and global share limits: stop when ratio reaches 0.2 OR seeding time reaches 2,880 minutes (48 hours). The action is Stop/Pause, not remove. The config is seeded only if no config file exists; later changes are preserved in the PVC. Change the initial Web UI credentials immediately. The LinuxServer image may print a temporary password in its logs.
 - In Sonarr, set the active TV root folder and add qBittorrent as a download client at `http://qbittorrent.media.svc.cluster.local:8080`.
 - In Radarr, set the Movies root folder and add the same qBittorrent service as a download client.
-- In Prowlarr, add Sonarr and Radarr applications using their in-cluster URLs and API keys. Add the supplied ShowRSS feed as an RSS feed; keep its private feed URL in an encrypted SOPS Secret or enter it directly in the UI without committing it to Git. Enable RSS sync, leave automatic search disabled initially, and use interactive search until sources are verified.
+- In Prowlarr, add Sonarr and Radarr applications using their in-cluster URLs and API keys. Add the previously supplied ShowRSS feed as an RSS feed; keep its private feed URL in an encrypted SOPS Secret or enter it directly in the UI without committing it to Git. Enable RSS sync, leave automatic search disabled initially, and use interactive search until sources are verified.
 - Sync Prowlarr indexers to Sonarr and Radarr only where relevant. Use only indexers and sources for content you are authorised to access.
 
 ## Resource sizing
 
 The Raspberry Pi 5 has 8 GB RAM and runs a single-node cluster. Resource requests/limits should be measured after the first deployment; avoid aggressive memory limits before observing real usage. Monitoring is prepared as an optional later stage and remains disabled by default.
+
+The qBittorrent defaults are held in `resources/configmap.yaml` and copied to the local config PVC only on first start. To reset those defaults, stop the qBittorrent Application, back up and remove its config PVC, then sync it again; deleting the PVC also removes qBittorrent's existing settings and resume state. Prefer changing settings in the Web UI for an existing installation.
