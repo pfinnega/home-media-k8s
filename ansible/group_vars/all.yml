@@ -57,6 +57,8 @@ backup_enabled: true
 backup_destination: /mnt/media/shared/backups
 backup_retention_days: 30
 backup_schedule: "17 3 * * *"
+backup_suspended: true # Enable only after restic-password is provisioned.
+restic_image_tag: 0.18.1
 # Application/chart and container settings
 app_template_chart_version: 5.4.0
 arr_image_tag: latest
