@@ -9,7 +9,7 @@ Keep each setting in one authoritative place and pass it through templates rathe
 | UID/GID | `ansible/group_vars/all.yml` | Keep apps aligned at 1000:1000; NFS role tests create/rename/delete and reports hardlink support |
 | Media and download paths | `ansible/group_vars/all.yml` | Same mount path inside all relevant containers |
 | LAN domain/hostnames | `ansible/group_vars/all.yml` | Router DNS should resolve `.home.arpa` records to the Pi; Grafana is optional |
-| VPN credentials, ShowRSS feed, Plex claim token, Restic password | SOPS-encrypted Kubernetes Secret | Argo CD uses KSOPS; K3s Secret encryption at rest is enabled |
+| VPN credentials, ShowRSS feed, Plex claim token, Grafana admin credentials, Restic password | SOPS-encrypted Kubernetes Secret | Argo CD uses KSOPS; K3s Secret encryption at rest is enabled |
 | App image/chart versions and config PVC sizes | `ansible/group_vars/all.yml` | Rendered into Helm values and Argo CD Applications |
 | qBittorrent paths and seeding policy | `ansible/group_vars/all.yml` | ConfigMap seeds download paths and MatchAny stop limits (0.2 ratio or 48h) on first start |
 
