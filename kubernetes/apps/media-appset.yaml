@@ -33,6 +33,7 @@ spec:
         - repoURL: https://github.com/pfinnega/home-media-k8s.git
           targetRevision: main
           ref: values
+          path: kubernetes/apps/media/{{ .app }}/resources
       destination:
         server: https://kubernetes.default.svc
         namespace: media
