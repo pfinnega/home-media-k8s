@@ -78,4 +78,4 @@ Plex hardware transcoding on Raspberry Pi 5 is not assumed to work. Start with d
 
 ## Documentation
 
-GitHub Actions validates YAML, Ansible syntax, Kustomize builds and Helm rendering on pushes and pull requests. See [config/README.md](config/README.md), [docs/bootstrap.md](docs/bootstrap.md), [docs/operations.md](docs/operations.md), [docs/secrets.md](docs/secrets.md) and [docs/backups.md](docs/backups.md) for variable ownership, security and operating procedures.
+GitHub Actions validates YAML, Ansible syntax, Kustomize builds and Helm rendering on pushes and pull requests. See [docs/architecture.md](docs/architecture.md), [config/README.md](config/README.md), [docs/bootstrap.md](docs/bootstrap.md), [docs/operations.md](docs/operations.md), [docs/secrets.md](docs/secrets.md) and [docs/backups.md](docs/backups.md) for variable ownership, security and operating procedures.
