@@ -1,0 +1,30 @@
+---
+- name: Create NFS mount point
+  ansible.builtin.file:
+    path: "{{ nfs_mount_point }}"
+    state: directory
+    owner: "{{ system_user }}"
+    group: "{{ system_user }}"
+    mode: "0775"
+
+- name: Mount NAS export persistently
+  ansible.posix.mount:
+    path: "{{ nfs_mount_point }}"
+    src: "{{ nfs_server }}:{{ nfs_export }}"
+    fstype: nfs
+    opts: "{{ nfs_mount_options }},vers={{ nfs_version }}"
+    state: mounted
+
+- name: Verify NFS mount is present
+  ansible.builtin.command: "findmnt -T {{ nfs_mount_point }} -n -o FSTYPE,SOURCE"
+  register: nfs_mount_check
+  changed_when: false
+
+- name: Assert expected NFS filesystem
+  ansible.builtin.assert:
+    that:
+      - "'nfs' in nfs_mount_check.stdout"
+    fail_msg: "The NAS export is not mounted as NFS at {{ nfs_mount_point }}."
+
+# NAS directory ownership is intentionally not changed here: NFS server-side
+# permissions/identity mapping must be configured on the NAS itself.
