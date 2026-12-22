@@ -53,3 +53,21 @@ backup_enabled: true
 backup_destination: /mnt/media/shared/backups
 backup_retention_days: 30
 backup_schedule: "17 3 * * *"
+# Application/chart and container settings
+app_template_chart_version: 5.4.0
+arr_image_tag: latest
+qbittorrent_image_tag: latest
+gluetun_image_tag: v3.40.0
+plex_image_tag: latest
+media_pvc_name: nas-media
+media_container_mount: /mnt/media
+sonarr_config_size: 2Gi
+radarr_config_size: 2Gi
+prowlarr_config_size: 1Gi
+qbittorrent_config_size: 2Gi
+plex_config_size: 8Gi
+qbittorrent_webui_port: 8080
+qbittorrent_torrent_port: 6881
+qbittorrent_seeding_ratio: 0.2
+qbittorrent_seeding_hours: 48
+proton_vpn_server_country: Ireland
