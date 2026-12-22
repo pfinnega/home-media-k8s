@@ -112,14 +112,12 @@
       - "{{ downloads_incomplete }}"
       - "{{ downloads_complete }}"
       - "{{ backup_destination }}"
-  when: nfs_create_media_directories | bool
 
 - name: Inspect required NAS directories without changing existing permissions
   ansible.builtin.stat:
     path: "{{ item }}"
   loop: "{{ nfs_required_directories }}"
   register: nfs_directory_stats
-  when: nfs_create_media_directories | bool
 
 - name: Verify existing NAS paths are directories
   ansible.builtin.assert:
