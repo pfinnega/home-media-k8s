@@ -1,5 +1,4 @@
-# Shared LinuxServer container identity and timezone values.
-# Keep these aligned with ansible/group_vars/all.yml.
+# Generated from ansible/group_vars/all.yml; do not edit by hand.
 defaultPodOptions:
   automountServiceAccountToken: false
   securityContext:
