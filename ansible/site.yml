@@ -6,7 +6,7 @@
     - name: Verify supported Raspberry Pi OS architecture
       ansible.builtin.assert:
         that:
-          - ansible_architecture in ["aarch64", "armv7l"]
+          - ansible_architecture == "aarch64"
         fail_msg: "This playbook expects a Raspberry Pi OS ARM installation."
       tags: [always, preflight]
 
