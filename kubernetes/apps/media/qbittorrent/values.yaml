@@ -1,11 +1,11 @@
+# Generated from Ansible variables; do not edit by hand.
 controllers:
   main:
     pod:
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    # Native Kubernetes sidecar: Gluetun starts and passes its VPN health
-    # startup probe before Kubernetes starts the qBittorrent app container.
+    # Native sidecar: Gluetun health gates qBittorrent container startup.
     initContainers:
       seed-config:
         image:
@@ -75,7 +75,7 @@ controllers:
       main:
         image:
           repository: lscr.io/linuxserver/qbittorrent
-          tag: '5.3.1'
+          tag: 5.3.1
           pullPolicy: IfNotPresent
         env:
           WEBUI_PORT: '8080'
