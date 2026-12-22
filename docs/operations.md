@@ -18,7 +18,7 @@ qBittorrent and Gluetun share one Pod network namespace. Gluetun is a native Kub
 3. The qBittorrent Web UI is reachable only from the LAN.
 4. Proton VPN port forwarding is enabled only if supported by the selected server and current Gluetun integration.
 
-On first start, qBittorrent receives a config file setting incomplete and completed download paths on the NAS and a global share-limit policy: stop when ratio 0.2 OR seeding time 48 hours is reached. The config is seeded only if no config exists; later Web UI changes persist. Verify qBittorrent 5.3.1 or later is running so `MatchAny` is supported.
+On first start, qBittorrent receives a config file binding torrent traffic to the Gluetun tunnel interface and setting incomplete/completed download paths on the NAS plus a global share-limit policy: stop when ratio 0.2 OR seeding time 48 hours is reached. The config is seeded only if no config exists; later Web UI changes persist. Verify qBittorrent 5.3.1 or later is running so `MatchAny` is supported.
 
 ## DNS and access
 
