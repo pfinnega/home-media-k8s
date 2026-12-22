@@ -52,6 +52,7 @@ service_hostnames:
   prowlarr: prowlarr.home.arpa
   qbittorrent: qbittorrent.home.arpa
   plex: plex.home.arpa
+  grafana: grafana.home.arpa
 
 # Backups
 backup_enabled: true
