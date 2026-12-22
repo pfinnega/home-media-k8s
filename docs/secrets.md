@@ -78,16 +78,16 @@ stringData:
   WIREGUARD_PRIVATE_KEY: REPLACE_LOCALLY
 ```
 
-Save as `kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml`, then encrypt in place:
+Save as `kubernetes/apps/media/qbittorrent/resources/secrets/proton-vpn.sops.yaml`, then encrypt in place:
 
 ```powershell
-sops --encrypt --in-place kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
+sops --encrypt --in-place kubernetes/apps/media/qbittorrent/resources/secrets/proton-vpn.sops.yaml
 ```
 
 Only commit the encrypted file. `.gitignore` permits `*.sops.yaml` files while ignoring ordinary YAML files under secrets directories. Verify local decryption before committing:
 
 ```powershell
-sops --decrypt kubernetes/apps/media/qbittorrent/secrets/proton-vpn.sops.yaml
+sops --decrypt kubernetes/apps/media/qbittorrent/resources/secrets/proton-vpn.sops.yaml
 ```
 
 Treat decrypted output as sensitive; do not redirect it to a tracked file or paste it into logs or chat.
