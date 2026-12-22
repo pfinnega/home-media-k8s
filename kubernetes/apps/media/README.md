@@ -17,7 +17,7 @@ Check that the NAS export permits create, rename, and delete operations for UID/
 
 ## Protect the private ShowRSS feed
 
-Keep the previously supplied personal ShowRSS feed URL in a SOPS-encrypted manifest under `kubernetes/apps/media/prowlarr/secrets/showrss-feed.sops.yaml`. Use a Kubernetes Secret manifest with `metadata.name: showrss-feed`, `metadata.namespace: media`, and a `stringData.SHOWRSS_FEED_URL` field, then encrypt it with `sops --encrypt --in-place`. This file is an encrypted source-of-truth for the private URL; it is not automatically applied to Prowlarr because Prowlarr stores RSS feed definitions in its own application database. Decrypt it locally when configuring the feed in the Prowlarr UI, and never commit or paste the plaintext URL.
+Keep the previously supplied personal ShowRSS feed URL in a SOPS-encrypted manifest under `kubernetes/apps/media/prowlarr/secrets/showrss-feed.sops.yaml`. Use a Kubernetes Secret manifest with `metadata.name: showrss-feed`, `metadata.namespace: media`, and a `stringData.SHOWRSS_FEED_URL` field, then encrypt it with `sops --encrypt --in-place`. Copy `resources/showrss-generator.yaml.example` to `resources/showrss-generator.yaml` and add it to the `generators:` list in `resources/kustomization.yaml`; the Prowlarr ApplicationSet source includes that path and will create the Secret in namespace `media`. Prowlarr does not read this Secret directly because it stores RSS feed definitions in its own application database. Decrypt the file locally when configuring the feed in the Prowlarr UI, and never commit or paste the plaintext URL.
 
 ## LAN access
 
