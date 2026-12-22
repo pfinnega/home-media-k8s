@@ -56,3 +56,8 @@
         src: templates/backup-cronjob.yaml.j2
         dest: "{{ playbook_dir }}/../kubernetes/backup/cronjob.yaml"
         mode: '0644'
+    - name: Render qBittorrent initial configuration ConfigMap
+      ansible.builtin.template:
+        src: templates/qbittorrent-configmap.yaml.j2
+        dest: "{{ playbook_dir }}/../kubernetes/apps/media/qbittorrent/resources/configmap.yaml"
+        mode: '0644'
