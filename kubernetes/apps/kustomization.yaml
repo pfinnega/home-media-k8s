@@ -4,7 +4,6 @@ resources:
   - home-media-project.yaml
   - helm-repositories.yaml
   - storage-app.yaml
-  - ksops-app.yaml
   - media-appset.yaml
   - plex-app.yaml
   - monitoring-app.yaml
