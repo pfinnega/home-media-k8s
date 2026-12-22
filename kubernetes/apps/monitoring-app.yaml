@@ -22,7 +22,6 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
-  # Intentionally no automated sync: monitoring is opt-in on the 8 GB Pi.
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
