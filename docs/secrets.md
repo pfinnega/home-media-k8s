@@ -31,29 +31,15 @@ age-keygen -y $AgeKeyFile
 
 ## Bootstrap Argo CD
 
-First install Argo CD and confirm the `argocd` namespace exists. Then create the private-key Secret directly in Kubernetes from PowerShell:
+After K3s is installed, configure Windows `kubectl` to reach the Pi through the SSH tunnel described in [docs/bootstrap.md](bootstrap.md). Run `scripts/bootstrap-argocd.ps1` from the repository root. The script installs pinned Argo CD v3.6.7, waits for the repo-server, creates the `sops-age` Secret directly from the local private-key file, and applies the root Application.
 
-```powershell
-$AgeKeyFile = "$HOME\.config\sops\age\keys.txt"
-kubectl create secret generic sops-age `
-  --namespace argocd `
-  --from-file=keys.txt="$AgeKeyFile" `
-  --dry-run=client -o yaml | kubectl apply -f -
-```
-
-Confirm only that the Secret object exists; do not print its data:
-
-```powershell
-kubectl get secret sops-age -n argocd
-```
-
-The root Argo CD application installs `argocd-ksops`, which enables Kustomize exec plugins, installs KSOPS v4.5.1 in the repo-server, mounts the `sops-age` Secret read-only, and sets `SOPS_AGE_KEY_FILE`. Check the rollout:
+The root Application installs `argocd-ksops`, which enables Kustomize exec plugins, installs KSOPS v4.5.1 in the repo-server, mounts the `sops-age` Secret read-only, and sets `SOPS_AGE_KEY_FILE`. Check the rollout:
 
 ```powershell
 kubectl rollout status deployment/argocd-repo-server -n argocd
 ```
 
-Do not sync applications containing encrypted resources until this rollout is healthy.
+Do not sync applications containing encrypted resources until this rollout is healthy. K3s is configured with `--secrets-encryption`, so Kubernetes Secret objects are encrypted at rest in the cluster datastore.
 
 ## Encrypt a Kubernetes Secret
 
