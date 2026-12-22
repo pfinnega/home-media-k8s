@@ -38,7 +38,7 @@ kubectl get applications -n argocd
 kubectl rollout status deployment/argocd-repo-server -n argocd
 ```
 
-Wait for `argocd-ksops` to become Healthy and confirm the repo-server rollout is complete before adding or syncing encrypted Secret manifests. The root Application creates the media storage Application, media ApplicationSet, standalone Plex Application, optional monitoring Application and suspended backup Application.
+Confirm the repo-server rollout is complete before adding or syncing encrypted Secret manifests. The root Application creates the media storage Application, media ApplicationSet, standalone Plex Application, optional monitoring Application and suspended backup Application.
 
 ## Notes
 
