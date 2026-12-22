@@ -3,6 +3,8 @@ kind: ApplicationSet
 metadata:
   name: media-apps
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: '10'
 spec:
   goTemplate: true
   goTemplateOptions:
@@ -43,10 +45,11 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
-  # qBittorrent remains manual-sync until the Proton VPN Secret exists.
+  # qBittorrent is intentionally manual-sync until the Proton VPN Secret exists.
+  # This prevents a downloader workload from starting before VPN credentials are provisioned.
   templatePatch: |
-    {% raw %}{{- if eq .app "qbittorrent" }}{% endraw %}
+    {% raw %}{{ if eq .app "qbittorrent" }}{% endraw %}
     spec:
       syncPolicy:
         automated: null
-    {% raw %}{{- end }}{% endraw %}
+    {% raw %}{{ end }}{% endraw %}
