@@ -8,7 +8,7 @@
 - name: Install K3s server on the initial single node
   ansible.builtin.shell: |
     set -o pipefail
-    curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 0640 --secrets-encryption --node-name {{ k3s_node_name }}" {% if k3s_version | length > 0 %}INSTALL_K3S_VERSION="{{ k3s_version }}" {% endif %}sh -
+    curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --write-kubeconfig-mode 0640 --secrets-encryption --https-listen-port {{ k3s_api_port }} --node-name {{ k3s_node_name }}" {% if k3s_version | length > 0 %}INSTALL_K3S_VERSION="{{ k3s_version }}" {% endif %}sh -
   args:
     executable: /bin/bash
     creates: /usr/local/bin/k3s
