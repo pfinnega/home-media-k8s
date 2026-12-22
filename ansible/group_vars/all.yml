@@ -62,7 +62,7 @@ restic_image_tag: 0.18.1
 # Application/chart and container settings
 app_template_chart_version: 5.4.0
 arr_image_tag: latest
-qbittorrent_image_tag: latest
+qbittorrent_image_tag: '5.3.1'
 gluetun_image_tag: v3.40.0
 plex_image_tag: latest
 media_pvc_name: nas-media
