@@ -1,4 +1,4 @@
-# Shared identity and timezone values for LinuxServer media containers.
+# Shared LinuxServer container identity and timezone values.
 # Keep these aligned with ansible/group_vars/all.yml.
 defaultPodOptions:
   automountServiceAccountToken: false
@@ -14,6 +14,3 @@ controllers:
           PGID: 1000
           TZ: Europe/Dublin
           UMASK: '002'
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
