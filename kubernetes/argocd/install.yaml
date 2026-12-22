@@ -1,7 +1,7 @@
 # Argo CD is pinned to v3.6.7 for this repository.
 # Bootstrap from a Windows workstation after K3s is installed and kubectl is configured
 # to reach the Pi. The script creates the argocd namespace, installs the pinned upstream
-# manifest, provisions the sops-age Secret from the local private key, and applies root-app.
+# manifest, provisions the sops-age Secret, installs KSOPS in repo-server, and applies root-app.
 #
 # Run from the repository root:
 #   .\scripts\bootstrap-argocd.ps1
