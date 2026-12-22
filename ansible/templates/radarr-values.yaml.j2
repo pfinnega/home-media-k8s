@@ -1,0 +1,48 @@
+# Generated from Ansible variables; do not edit by hand.
+controllers:
+  main:
+    containers:
+      main:
+        image:
+          repository: lscr.io/linuxserver/radarr
+          tag: {{ arr_image_tag }}
+          pullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 1Gi
+service:
+  main:
+    controller: main
+    type: ClusterIP
+    ports:
+      http:
+        port: 7878
+        protocol: HTTP
+ingress:
+  main:
+    className: traefik
+    hosts:
+      - host: {{ service_hostnames.radarr }}
+        paths:
+          - path: /
+            pathType: Prefix
+            service:
+              identifier: main
+              port: http
+persistence:
+  config:
+    type: persistentVolumeClaim
+    accessMode: ReadWriteOnce
+    size: {{ radarr_config_size }}
+    storageClass: {{ local_storage_class }}
+    retain: true
+    globalMounts:
+      - path: /config
+  media:
+    type: persistentVolumeClaim
+    existingClaim: {{ media_pvc_name }}
+    globalMounts:
+      - path: {{ media_container_mount }}
