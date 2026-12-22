@@ -27,10 +27,15 @@ Set-Clipboard -Value $password
 Read-Host 'Save the clipboard password in your password manager, then press Enter'
 $tempFile = Join-Path $env:TEMP 'restic-password.yaml'
 $encryptedFile = Join-Path $repo 'kubernetes/backup/restic-password.sops.yaml'
-[System.IO.File]::WriteAllText($tempFile, $secretYaml, [System.Text.UTF8Encoding]::new($false))
-sops --encrypt --in-place $tempFile
-Move-Item $tempFile $encryptedFile
-Remove-Variable password, bytes, secretYaml
+try {
+    [System.IO.File]::WriteAllText($tempFile, $secretYaml, [System.Text.UTF8Encoding]::new($false))
+    sops --encrypt --in-place --filename-override $encryptedFile $tempFile
+    if ($LASTEXITCODE -ne 0) { throw 'SOPS encryption failed; no encrypted Secret was created.' }
+    Move-Item $tempFile $encryptedFile
+} finally {
+    if (Test-Path -LiteralPath $tempFile) { Remove-Item -Force $tempFile }
+    Remove-Variable password, bytes, secretYaml -ErrorAction SilentlyContinue
+}
 ```
 
 Back up the Restic password securely outside the NAS (for example in a password manager). Losing it makes the Restic repository unrecoverable. Do not commit the plaintext temporary file or place it in the repo.
