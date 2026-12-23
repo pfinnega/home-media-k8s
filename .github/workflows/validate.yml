@@ -63,8 +63,9 @@ jobs:
           kustomize build kubernetes/apps
           kustomize build kubernetes/storage
           kustomize build kubernetes/backup
-          kustomize build kubernetes/apps/media/qbittorrent/resources
-          kustomize build kubernetes/apps/media/prowlarr/resources
+          # qBittorrent and Prowlarr resource roots use the external KSOPS plugin.
+          # Their generator YAML is covered by the repository YAML parse step;
+          # decryption is deliberately left to ArgoCD, which holds the age identity.
           kustomize build kubernetes/apps/plex/resources
           kustomize build kubernetes/apps/monitoring/resources
       - name: Render media Helm charts
