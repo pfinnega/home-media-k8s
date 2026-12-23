@@ -5,7 +5,6 @@ controllers:
       securityContext:
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-    # Native sidecar: Gluetun health gates qBittorrent container startup.
     initContainers:
       seed-config:
         image:
@@ -33,12 +32,15 @@ controllers:
           VPN_SERVICE_PROVIDER: protonvpn
           VPN_TYPE: wireguard
           VPN_INTERFACE: tun0
-          SERVER_COUNTRIES: Ireland
+          SERVER_COUNTRIES: "Ireland"
+          WIREGUARD_PRIVATE_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: proton-vpn
+                key: WIREGUARD_PRIVATE_KEY
           FIREWALL_INPUT_PORTS: '8080'
           TZ: Europe/Dublin
           HEALTH_RESTART_VPN: 'on'
-        envFrom:
-          - secret: proton-vpn
         resources:
           requests:
             cpu: 100m
