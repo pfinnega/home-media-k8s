@@ -1,17 +1,22 @@
 ---
+# Host identity
 hostname: raspberrypi
 timezone: Europe/Dublin
 system_user: pi
 system_uid: 1000
 system_gid: 1000
+
+# K3s: pin a tested release before production deployment; blank uses the role default.
 k3s_version: "v1.37.4+k3s1"
-k3s_min_version: v1.29.0+k3s1
+k3s_min_version: v1.29.0+k3s1 # Native sidecar containers are required for the VPN startup gate.
 app_template_helm_repo: ghcr.io/bjw-s-labs/helm
 git_repository_url: https://github.com/pfinnega/home-media-k8s.git
 monitoring_chart_version: 96.9.3
 k3s_node_name: raspberrypi
 k3s_cluster_type: single-node
 k3s_api_port: 6443
+
+# NAS / NFS
 nfs_server: "192.168.1.200"
 nfs_export: "/nfs/Public"
 nfs_mount_point: "/mnt/media"
@@ -20,18 +25,26 @@ nfs_pv_capacity: "1Ti"
 nfs_mount_options: "rw,hard,_netdev,nofail,noatime"
 nfs_permission_test_enabled: true
 nfs_create_media_directories: true
+
+# Media paths on the NAS
 media_root: "/mnt/media/Audio Visual"
-tv_path: "{{ '{{' }} media_root {{ '}}' }}/TV"
-inactive_tv_path: "{{ '{{' }} media_root {{ '}}' }}/TV (inactive)"
-movies_path: "{{ '{{' }} media_root {{ '}}' }}/Movies"
+tv_path: "{{ media_root }}/TV"
+inactive_tv_path: "{{ media_root }}/TV (inactive)"
+movies_path: "{{ media_root }}/Movies"
 downloads_root: "/mnt/media/shared/downloads"
-downloads_incomplete: "{{ '{{' }} downloads_root {{ '}}' }}/incomplete"
-downloads_complete: "{{ '{{' }} downloads_root {{ '}}' }}/complete"
+downloads_incomplete: "{{ downloads_root }}/incomplete"
+downloads_complete: "{{ downloads_root }}/complete"
+
+# Container identity
 app_uid: 1000
 app_gid: 1000
+
+# Local storage: K3s local-path provisioner on the microSD.
 local_storage_class: local-path
 local_storage_root: /var/lib/rancher/k3s/storage
 shared_storage_class: nas-media
+
+# LAN-only defaults
 lan_only: true
 router_port_forwarding: false
 lan_domain: home.arpa
@@ -42,12 +55,16 @@ service_hostnames:
   qbittorrent: qbittorrent.home.arpa
   plex: plex.home.arpa
   grafana: grafana.home.arpa
+
+# Backups
 backup_enabled: true
 backup_destination: /mnt/media/shared/backups
 backup_retention_days: 30
 backup_schedule: "17 3 * * *"
-backup_suspended: true
+backup_suspended: true # Enable only after restic-password is provisioned.
 restic_image_tag: 0.18.1
+
+# Application/chart and container settings
 app_template_chart_version: 5.4.0
 arr_image_tag: latest
 qbittorrent_image_tag: '5.3.1'
