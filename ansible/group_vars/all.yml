@@ -86,6 +86,6 @@ qbittorrent_seeding_hours: 48
 # Proton VPN / Gluetun connection settings. The private key remains SOPS-encrypted.
 proton_vpn_service_provider: protonvpn
 proton_vpn_type: wireguard
-proton_vpn_server_country: Ireland
+proton_vpn_server_country: Netherlands
 proton_vpn_secret_name: proton-vpn
 proton_vpn_wireguard_private_key_secret_key: WIREGUARD_PRIVATE_KEY

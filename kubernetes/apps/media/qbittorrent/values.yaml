@@ -32,7 +32,7 @@ controllers:
           VPN_SERVICE_PROVIDER: protonvpn
           VPN_TYPE: wireguard
           VPN_INTERFACE: tun0
-          SERVER_COUNTRIES: "Ireland"
+          SERVER_COUNTRIES: Netherlands
           WIREGUARD_PRIVATE_KEY:
             valueFrom:
               secretKeyRef:

@@ -57,7 +57,7 @@ Commit only the encrypted Secret and generator changes. Confirm the Argo CD KSOP
 
 qBittorrent and Gluetun share one Pod network namespace. Gluetun is a native Kubernetes sidecar init container; its startup probe must pass the Gluetun health check before Kubernetes starts qBittorrent. If the VPN is unavailable, the qBittorrent container does not start. The Gluetun firewall remains the egress kill switch if the tunnel later drops. Gluetun requires `/dev/net/tun` and `NET_ADMIN`; the manifest mounts the host TUN character device.
 
-ProtonVPN WireGuard requires `WIREGUARD_PRIVATE_KEY`; the encrypted Secret should contain that key only. The selected server country defaults to Ireland and can be changed in `qbittorrent/values.yaml`. For Proton port forwarding, generate a WireGuard profile with NAT-PMP enabled and validate that the selected server supports it. Port-forward acquisition and updating qBittorrent's listening port are not enabled yet; until implemented and tested, the downloader uses outbound connectivity without assuming an inbound forwarded port.
+ProtonVPN WireGuard requires `WIREGUARD_PRIVATE_KEY`; the encrypted Secret should contain that key only. The selected server country defaults to Netherlands and can be changed in `qbittorrent/values.yaml`. For Proton port forwarding, generate a WireGuard profile with NAT-PMP enabled and validate that the selected server supports it. Port-forward acquisition and updating qBittorrent's listening port are not enabled yet; until implemented and tested, the downloader uses outbound connectivity without assuming an inbound forwarded port.
 
 ## Initial application setup
 

@@ -128,7 +128,7 @@ Non-secret connection settings are centrally configurable in `ansible/group_vars
 
 - `proton_vpn_service_provider` (default: `protonvpn`)
 - `proton_vpn_type` (default: `wireguard`)
-- `proton_vpn_server_country` (default: `Ireland`)
+- `proton_vpn_server_country` (default: `Netherlands`)
 - `proton_vpn_secret_name` (default: `proton-vpn`)
 - `proton_vpn_wireguard_private_key_secret_key` (default: `WIREGUARD_PRIVATE_KEY`)
 
