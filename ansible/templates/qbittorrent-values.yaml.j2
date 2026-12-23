@@ -3,9 +3,8 @@ controllers:
   main:
     pod:
       securityContext:
-        fsGroup: {{ app_gid }}
+        fsGroup: {{ '{{' }} app_gid {{ '}}' }}
         fsGroupChangePolicy: OnRootMismatch
-    # Native sidecar: Gluetun health gates qBittorrent container startup.
     initContainers:
       seed-config:
         image:
@@ -21,24 +20,27 @@ controllers:
               cp /defaults/qBittorrent.conf /config/qBittorrent/qBittorrent.conf
             fi
         securityContext:
-          runAsUser: {{ app_uid }}
-          runAsGroup: {{ app_gid }}
+          runAsUser: {{ '{{' }} app_uid {{ '}}' }}
+          runAsGroup: {{ '{{' }} app_gid {{ '}}' }}
       gluetun:
         restartPolicy: Always
         image:
           repository: qmcgaw/gluetun
-          tag: {{ gluetun_image_tag }}
+          tag: {{ '{{' }} gluetun_image_tag {{ '}}' }}
           pullPolicy: IfNotPresent
         env:
-          VPN_SERVICE_PROVIDER: protonvpn
-          VPN_TYPE: wireguard
-          VPN_INTERFACE: {{ gluetun_vpn_interface }}
-          SERVER_COUNTRIES: {{ proton_vpn_server_country | quote }}
-          FIREWALL_INPUT_PORTS: '{{ qbittorrent_webui_port }}'
-          TZ: {{ timezone }}
+          VPN_SERVICE_PROVIDER: {{ '{{' }} proton_vpn_service_provider {{ '}}' }}
+          VPN_TYPE: {{ '{{' }} proton_vpn_type {{ '}}' }}
+          VPN_INTERFACE: {{ '{{' }} gluetun_vpn_interface {{ '}}' }}
+          SERVER_COUNTRIES: {{ '{{' }} proton_vpn_server_country | quote {{ '}}' }}
+          WIREGUARD_PRIVATE_KEY:
+            valueFrom:
+              secretKeyRef:
+                name: {{ '{{' }} proton_vpn_secret_name {{ '}}' }}
+                key: {{ '{{' }} proton_vpn_wireguard_private_key_secret_key {{ '}}' }}
+          FIREWALL_INPUT_PORTS: '{{ '{{' }} qbittorrent_webui_port {{ '}}' }}'
+          TZ: {{ '{{' }} timezone {{ '}}' }}
           HEALTH_RESTART_VPN: 'on'
-        envFrom:
-          - secret: proton-vpn
         resources:
           requests:
             cpu: 100m
@@ -75,11 +77,11 @@ controllers:
       main:
         image:
           repository: lscr.io/linuxserver/qbittorrent
-          tag: {{ qbittorrent_image_tag }}
+          tag: {{ '{{' }} qbittorrent_image_tag {{ '}}' }}
           pullPolicy: IfNotPresent
         env:
-          WEBUI_PORT: '{{ qbittorrent_webui_port }}'
-          TORRENTING_PORT: '{{ qbittorrent_torrent_port }}'
+          WEBUI_PORT: '{{ '{{' }} qbittorrent_webui_port {{ '}}' }}'
+          TORRENTING_PORT: '{{ '{{' }} qbittorrent_torrent_port {{ '}}' }}'
         resources:
           requests:
             cpu: 100m
@@ -92,13 +94,13 @@ service:
     type: ClusterIP
     ports:
       http:
-        port: {{ qbittorrent_webui_port }}
+        port: {{ '{{' }} qbittorrent_webui_port {{ '}}' }}
         protocol: TCP
 ingress:
   main:
     className: traefik
     hosts:
-      - host: {{ service_hostnames.qbittorrent }}
+      - host: {{ '{{' }} service_hostnames.qbittorrent {{ '}}' }}
         paths:
           - path: /
             pathType: Prefix
@@ -109,8 +111,8 @@ persistence:
   config:
     type: persistentVolumeClaim
     accessMode: ReadWriteOnce
-    size: {{ qbittorrent_config_size }}
-    storageClass: {{ local_storage_class }}
+    size: {{ '{{' }} qbittorrent_config_size {{ '}}' }}
+    storageClass: {{ '{{' }} local_storage_class {{ '}}' }}
     retain: true
     advancedMounts:
       main:
@@ -128,11 +130,11 @@ persistence:
             readOnly: true
   media:
     type: persistentVolumeClaim
-    existingClaim: {{ media_pvc_name }}
+    existingClaim: {{ '{{' }} media_pvc_name {{ '}}' }}
     advancedMounts:
       main:
         main:
-          - path: {{ media_container_mount }}
+          - path: {{ '{{' }} media_container_mount {{ '}}' }}
   tun:
     type: hostPath
     hostPath: /dev/net/tun
