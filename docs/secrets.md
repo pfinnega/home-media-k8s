@@ -121,3 +121,16 @@ Add the generator manifest to the relevant Kustomize `generators:` list. Do not 
 ## Current deployment boundary
 
 The KSOPS integration is applied by the pinned bootstrap script and is not active until Argo CD is installed, the `sops-age` Secret is created, and the repo-server rollout succeeds. Re-run the KSOPS patch portion of the bootstrap procedure after an Argo CD upgrade if the repo-server Deployment is replaced. No private key is stored in this repository.
+
+## Proton VPN configuration
+
+Non-secret connection settings are centrally configurable in `ansible/group_vars/all.yml`:
+
+- `proton_vpn_service_provider` (default: `protonvpn`)
+- `proton_vpn_type` (default: `wireguard`)
+- `proton_vpn_server_country` (default: `Ireland`)
+- `proton_vpn_secret_name` (default: `proton-vpn`)
+- `proton_vpn_wireguard_private_key_secret_key` (default: `WIREGUARD_PRIVATE_KEY`)
+
+The Gluetun Helm values render these settings from Ansible. The WireGuard private key itself is not a plaintext Ansible variable: it is read from the named Kubernetes Secret using `secretKeyRef`. Keep the actual key only in the local Secret manifest before SOPS encryption; never commit or share the plaintext key. Proton WireGuard mode does not require the Proton account password in this deployment.
+
